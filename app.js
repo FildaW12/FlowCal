@@ -333,7 +333,7 @@ const NAMEDAYS_EN = {
   "09-16": "Cornelius / Cyprian", "09-17": "Robert Bellarmine / Hildegard", "09-18": "Joseph of Cupertino / Richard", "09-19": "Januarius / Emilie", "09-20": "Andrew Kim / Eustachius",
   "09-21": "Matthew / Jonah", "09-22": "Maurice / Thomas", "09-23": "Padre Pio / Linus", "09-24": "Gerard / Pacificus", "09-25": "Cleophas / Finbarr",
   "09-26": "Cosmas / Damian", "09-27": "Vincent de Paul / Elzear", "09-28": "Wenceslas / Lawrence", "09-29": "Michael / Gabriel", "09-30": "Jerome / Sophia",
-  "10-01": "Therese of Lisieux / Remigius", "10-02": "Guardian Angels / Leodegar", "09-03": "Gerard / Ewald", "10-04": "Francis of Assisi / Aurelia", "10-05": "Fawstina / Placid",
+  "10-01": "Therese of Lisieux / Remigius", "10-02": "Guardian Angels / Leodegar", "10-03": "Gerard / Ewald", "10-04": "Francis of Assisi / Aurelia", "10-05": "Faustina / Placid",
   "10-06": "Bruno / Faith", "10-07": "Rosary / Mark", "10-08": "Simeon / Pelagia", "10-09": "Denis / John Leonardi", "10-10": "Francis Borgia / Paulinus",
   "10-11": "John XXIII / Kenneth", "10-12": "Wilfrid / Edwin", "10-13": "Edward / Colman", "10-14": "Callistus / Burkhard", "10-15": "Teresa of Avila / Aurelia",
   "10-16": "Hedwig / Margaret Mary", "10-17": "Ignatius of Antioch / Rudolf", "10-18": "Luke / Peter of Alcantara", "10-19": "John de Brebeuf / Isaac Jogues", "10-20": "Paul of the Cross / Irene",
@@ -354,7 +354,6 @@ const NAMEDAYS_EN = {
   "12-26": "Stephen / Zeno", "12-27": "John / Fabiola", "12-28": "Holy Innocents / Antony", "12-29": "Thomas Becket / David", "12-30": "Egwin / Sabinus",
   "12-31": "Sylvester / Melania"
 };
-NAMEDAYS_EN["10-03"] = "Gerard / Ewald";
 
 const COUNTRY_HOLIDAYS = {
   CZ: {
@@ -825,11 +824,17 @@ function renderHeader() {
   pill.classList.toggle("is-holiday", Boolean(holiday));
 
   if (holiday) {
-    pill.innerHTML = `${ICONS.gift} <span>${t("holidayPrefix")}: ${holiday}</span>`;
+    const fullText = `${t("holidayPrefix")}: ${holiday}`;
+    pill.title = fullText;
+    pill.innerHTML = `${ICONS.gift} <span>${escapeHtml(fullText)}</span>`;
   } else if (nameday) {
-    pill.innerHTML = `${ICONS.gift} <span>${t("namedayPrefix")}: ${nameday}</span>`;
+    const fullText = `${t("namedayPrefix")}: ${nameday}`;
+    pill.title = fullText;
+    pill.innerHTML = `${ICONS.gift} <span>${escapeHtml(fullText)}</span>`;
   } else {
-    pill.innerHTML = `<span>${currentCountry} · ${selectedDate.getDate()}. ${selectedDate.getMonth() + 1}. ${selectedDate.getFullYear()}</span>`;
+    const plainText = `${currentCountry} · ${selectedDate.getDate()}. ${selectedDate.getMonth() + 1}. ${selectedDate.getFullYear()}`;
+    pill.title = plainText;
+    pill.innerHTML = `<span>${escapeHtml(plainText)}</span>`;
   }
 
   const toggleBtn = document.getElementById("viewToggleBtn");
@@ -1461,7 +1466,7 @@ startDateInput.addEventListener("change", () => {
   }
 });
 
-// Modální okno nastavení (země, jazyk, velikost, rozložení)
+// Rozbalovací menu nastavení (země, jazyk, velikost, rozložení)
 const settingsModal = document.getElementById("settingsModal");
 const countrySelect = document.getElementById("countrySelect");
 const fontSizeSelect = document.getElementById("fontSizeSelect");
@@ -1474,6 +1479,12 @@ function syncSettingsFormFromState() {
 }
 
 function openSettingsModal() {
+  const isAlreadyOpen = !settingsModal.classList.contains("hidden");
+  if (isAlreadyOpen) {
+    localStorage.setItem(COUNTRY_KEY, currentCountry);
+    settingsModal.classList.add("hidden");
+    return;
+  }
   syncSettingsFormFromState();
   applyTranslations();
   settingsModal.classList.remove("hidden");
@@ -1530,13 +1541,6 @@ document.getElementById("closeSyncModal").addEventListener("click", () => {
 
 modal.addEventListener("click", (e) => {
   if (e.target === modal) closeEventModal();
-});
-
-settingsModal.addEventListener("click", (e) => {
-  if (e.target === settingsModal) {
-    localStorage.setItem(COUNTRY_KEY, currentCountry);
-    settingsModal.classList.add("hidden");
-  }
 });
 
 syncModal.addEventListener("click", (e) => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "flowcal-cache-v5";
+const CACHE_NAME = "flowcal-cache-v6";
 const ASSETS = [
   "./",
   "./index.html",

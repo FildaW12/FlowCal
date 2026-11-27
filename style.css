@@ -115,18 +115,30 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 18px 10px;
+  padding: 18px 18px 6px;
   gap: 10px;
+  width: 100%;
 }
 
 .month-title {
   font-size: 1.32rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Samostatný řádek pod hlavičkou pro svátky, jmeniny a datum */
+.subinfo-row {
+  padding: 0 18px 8px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .holiday-pill {
-  margin-top: 4px;
   font-size: 0.76rem;
   color: var(--text-muted);
   background: var(--surface);
@@ -136,7 +148,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 235px;
+  max-width: 100%;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -148,15 +161,22 @@ body {
   font-weight: 600;
 }
 
+.holiday-pill svg {
+  flex-shrink: 0;
+}
+
 .holiday-pill span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .header-actions {
   display: flex;
   gap: 5px;
   flex-shrink: 0;
+  align-items: center;
 }
 
 .icon-btn {
@@ -176,6 +196,44 @@ body {
 
 .icon-btn:active {
   transform: scale(0.97);
+}
+
+/* Rozbalovací menu nastavení pod horní lištou */
+.settings-drawer {
+  margin: 4px 18px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px 14px;
+  box-shadow: var(--shadow);
+  animation: drawerSlideDown 0.18s ease;
+}
+
+.settings-drawer.hidden {
+  display: none;
+}
+
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.settings-drawer-title {
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 /* Ovládání období a přepínač Měsíc / Týden */
