@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FlowCal" />
   <link rel="manifest" href="manifest.json" />
-  <title>FlowCal — Chytrý režimový kalendář</title>
+  <title>FlowCal</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -16,7 +16,7 @@
     <!-- Banner upozornění v aplikaci -->
     <div class="reminder-toast hidden" id="reminderToast">
       <div class="reminder-toast-text" id="reminderToastText"></div>
-      <button type="button" class="reminder-dismiss" id="dismissToast" aria-label="Zavřít upozornění">
+      <button type="button" class="reminder-dismiss" id="dismissToast" aria-label="Close">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -25,26 +25,26 @@
     <header class="top-bar">
       <div>
         <div class="month-title" id="monthTitle">Listopad 2026</div>
-        <div class="holiday-pill" id="holidayInfo">Svátek: Artur</div>
+        <div class="holiday-pill" id="holidayInfo"></div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="Synchronizace & záloha" aria-label="Synchronizace a záloha"></button>
-        <button class="icon-btn" id="todayBtn" title="Dnes">Dnes</button>
-        <button class="icon-btn" id="themeToggle" title="Přepnout vzhled" aria-label="Přepnout vzhled"></button>
+        <button class="icon-btn" id="syncBtn" title="Sync & Region" aria-label="Sync and Region"></button>
+        <button class="icon-btn" id="todayBtn" data-i18n="today">Dnes</button>
+        <button class="icon-btn" id="themeToggle" aria-label="Theme"></button>
       </div>
     </header>
 
     <!-- Lišta navigace + přepínač Měsíc / Týden -->
     <section class="calendar-header-controls">
       <div class="cal-nav-group">
-        <button class="nav-arrow" id="prevPeriod" aria-label="Předchozí">
+        <button class="nav-arrow" id="prevPeriod" aria-label="Previous">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <button class="view-toggle-btn" id="viewToggleBtn" type="button">
           <span id="viewToggleLabel">Měsíc</span>
           <svg id="viewToggleChevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <button class="nav-arrow" id="nextPeriod" aria-label="Další">
+        <button class="nav-arrow" id="nextPeriod" aria-label="Next">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
@@ -56,34 +56,34 @@
     <!-- Aktivní filtr info -->
     <div class="active-mode-banner" id="modeBanner">
       <span class="dot" id="modeDot"></span>
-      <span id="modeLabel">Zobrazeno: Všechny kalendáře</span>
+      <span id="modeLabel"></span>
     </div>
 
     <!-- Seznam událostí pro vybraný den -->
     <main class="timeline" id="timeline"></main>
 
     <!-- Plovoucí tlačítko pro přidání události -->
-    <button class="fab" id="addEventBtn" aria-label="Přidat událost">
+    <button class="fab" id="addEventBtn" aria-label="Add event">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
 
-    <!-- Spodní přepínač režimů (Škola / Práce / Volno) -->
+    <!-- Spodní přepínač režimů -->
     <nav class="mode-switcher">
       <button class="mode-btn active" data-mode="all">
         <span class="mode-icon" data-icon="all"></span>
-        <span>Vše</span>
+        <span data-i18n="modeAll">Vše</span>
       </button>
       <button class="mode-btn" data-mode="school">
         <span class="mode-icon" data-icon="school"></span>
-        <span>Škola</span>
+        <span data-i18n="modeSchool">Škola</span>
       </button>
       <button class="mode-btn" data-mode="work">
         <span class="mode-icon" data-icon="work"></span>
-        <span>Práce</span>
+        <span data-i18n="modeWork">Práce</span>
       </button>
       <button class="mode-btn" data-mode="free">
         <span class="mode-icon" data-icon="free"></span>
-        <span>Volno</span>
+        <span data-i18n="modeFree">Volno</span>
       </button>
     </nav>
   </div>
@@ -94,7 +94,7 @@
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <h2 id="modalTitle">Nová událost / plán</h2>
-        <button class="close-btn" id="closeModal" type="button" aria-label="Zavřít">
+        <button class="close-btn" id="closeModal" type="button" aria-label="Close">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -103,121 +103,146 @@
         <input type="hidden" id="evEditId" />
 
         <label>
-          Název události / plánu
-          <input type="text" id="evTitle" placeholder="Např. Projektový týden / Matematika / Fitko" required />
+          <span data-i18n="fieldTitle">Název události / plánu</span>
+          <input type="text" id="evTitle" required />
         </label>
 
         <div class="row-2">
           <label>
-            Kalendář (režim)
+            <span data-i18n="fieldCategory">Kalendář (režim)</span>
             <select id="evCategory">
-              <option value="school">Škola</option>
-              <option value="work">Práce</option>
-              <option value="free">Volný čas</option>
+              <option value="school" data-i18n="modeSchool">Škola</option>
+              <option value="work" data-i18n="modeWork">Práce</option>
+              <option value="free" data-i18n="modeFree">Volný čas</option>
             </select>
           </label>
 
           <label>
-            Opakování
+            <span data-i18n="fieldRepeat">Opakování</span>
             <select id="evRepeat">
-              <option value="none">Žádné</option>
-              <option value="daily">Každý den</option>
-              <option value="weekly">Každý týden</option>
-              <option value="monthly">Každý měsíc</option>
-              <option value="yearly">Každý rok</option>
+              <option value="none" data-i18n="repNone">Žádné</option>
+              <option value="daily" data-i18n="repDaily">Každý den</option>
+              <option value="weekly" data-i18n="repWeekly">Každý týden</option>
+              <option value="monthly" data-i18n="repMonthly">Každý měsíc</option>
+              <option value="yearly" data-i18n="repYearly">Každý rok</option>
             </select>
           </label>
         </div>
 
         <div class="row-2">
           <label>
-            Od dne
+            <span data-i18n="fieldStartDate">Od dne</span>
             <input type="date" id="evStartDate" required />
           </label>
           <label>
-            Do dne (vícedenní plán)
+            <span data-i18n="fieldEndDate">Do dne</span>
             <input type="date" id="evEndDate" required />
           </label>
         </div>
 
         <div class="row-2">
           <label>
-            Začátek
+            <span data-i18n="fieldStartTime">Začátek</span>
             <input type="time" id="evStart" value="08:00" required />
           </label>
           <label>
-            Konec
+            <span data-i18n="fieldEndTime">Konec</span>
             <input type="time" id="evEnd" value="09:30" required />
           </label>
         </div>
 
         <div class="row-2">
           <label>
-            Upozornění dopředu
+            <span data-i18n="fieldReminder">Upozornění dopředu</span>
             <select id="evReminder">
-              <option value="0">Bez upozornění</option>
-              <option value="5">5 minut předem</option>
-              <option value="15" selected>15 minut předem</option>
-              <option value="30">30 minut předem</option>
-              <option value="60">1 hodinu předem</option>
-              <option value="1440">1 den předem</option>
+              <option value="0" data-i18n="remNone">Bez upozornění</option>
+              <option value="5" data-i18n="rem5">5 minut předem</option>
+              <option value="15" selected data-i18n="rem15">15 minut předem</option>
+              <option value="30" data-i18n="rem30">30 minut předem</option>
+              <option value="60" data-i18n="rem60">1 hodinu předem</option>
+              <option value="1440" data-i18n="rem1440">1 den předem</option>
             </select>
           </label>
 
           <label>
-            Místo / poznámka
-            <input type="text" id="evLocation" placeholder="Např. Učebna B12" />
+            <span data-i18n="fieldLocation">Místo / poznámka</span>
+            <input type="text" id="evLocation" />
           </label>
         </div>
 
         <label>
-          Barva štítku
-          <div class="color-picker" id="colorPicker">
-            <button type="button" class="color-swatch selected" data-color="#6366f1" style="background:#6366f1"></button>
-            <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981"></button>
-            <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
-            <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899"></button>
-            <button type="button" class="color-swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+          <span data-i18n="fieldColor">Barva štítku nebo vlastní barva</span>
+          <div class="color-picker-row">
+            <div class="color-picker" id="colorPicker">
+              <button type="button" class="color-swatch selected" data-color="#6366f1" style="background:#6366f1"></button>
+              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981"></button>
+              <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+              <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899"></button>
+              <button type="button" class="color-swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+            </div>
+            <label class="custom-color-chip" title="Custom color">
+              <input type="color" id="evCustomColor" value="#8b5cf6" />
+              <span data-i18n="customColor">Vlastní</span>
+            </label>
           </div>
         </label>
 
         <div class="modal-actions">
-          <button type="button" class="danger-btn hidden" id="deleteFromModalBtn">Smazat</button>
-          <button type="button" class="secondary-btn" id="saveAndAddAnotherBtn">+ Další</button>
-          <button type="submit" class="primary-btn" id="submitEventBtn">Uložit</button>
+          <button type="button" class="danger-btn hidden" id="deleteFromModalBtn" data-i18n="delete">Smazat</button>
+          <button type="button" class="secondary-btn" id="saveAndAddAnotherBtn" data-i18n="saveAndNext">+ Další</button>
+          <button type="submit" class="primary-btn" id="submitEventBtn" data-i18n="save">Uložit</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modální okno pro iCal (.ics) synchronizaci a zálohu -->
+  <!-- Modální okno pro zemi/jazyk, iCal (.ics) synchronizaci a zálohu -->
   <div class="modal-backdrop hidden" id="syncModal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-header">
-        <h2 id="syncModalTitle">Kalendáře, rozvrh (.ics) a záloha</h2>
-        <button class="close-btn" id="closeSyncModal" type="button" aria-label="Zavřít">
+        <h2 id="syncModalTitle" data-i18n="syncTitle">Země, jazyk, .ics a záloha</h2>
+        <button class="close-btn" id="closeSyncModal" type="button" aria-label="Close">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="sync-stack">
         <div class="sync-box">
-          <div class="sync-box-title">Importovat rozvrh nebo kalendář (.ics)</div>
-          <p class="sync-desc">
-            Nahraj <strong>.ics</strong> soubor z Apple/Google Kalendáře nebo převedený rozvrh (např. z Bakalářů) a přiřaď ho ke zvolenému režimu.
+          <div class="sync-box-title" data-i18n="regionBoxTitle">Země, svátky a jazyk aplikace</div>
+          <p class="sync-desc" data-i18n="regionBoxDesc">
+            Vyber stát pro celoroční svátky v kalendáři. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.
+          </p>
+          <label>
+            <span data-i18n="countryLabel">Země / kalendář svátků</span>
+            <select id="countrySelect">
+              <option value="CZ">Česko (CS + svátky & jmeniny)</option>
+              <option value="SK">Slovensko (CS + SK svátky)</option>
+              <option value="GB">Velká Británie / UK (EN + UK holidays)</option>
+              <option value="US">USA (EN + US holidays)</option>
+              <option value="DE">Německo / Germany (EN + DE holidays)</option>
+              <option value="ES">Španělsko / Spain (EN + ES holidays)</option>
+              <option value="FR">Francie / France (EN + FR holidays)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sync-box">
+          <div class="sync-box-title" data-i18n="icsImportTitle">Importovat rozvrh nebo kalendář (.ics)</div>
+          <p class="sync-desc" data-i18n="icsImportDesc">
+            Nahraj .ics soubor z Apple/Google Kalendáře nebo rozvrhu a přiřaď ho ke režimu.
           </p>
           <div class="row-2">
             <label>
-              Cílový režim
+              <span data-i18n="targetMode">Cílový režim</span>
               <select id="icsTargetCategory">
-                <option value="school">Škola (rozvrh)</option>
-                <option value="work">Práce</option>
-                <option value="free">Volný čas</option>
+                <option value="school" data-i18n="modeSchool">Škola</option>
+                <option value="work" data-i18n="modeWork">Práce</option>
+                <option value="free" data-i18n="modeFree">Volno</option>
               </select>
             </label>
             <label>
-              Vybrat .ics soubor
+              <span data-i18n="pickIcs">.ics soubor</span>
               <input type="file" id="icsFileInput" accept=".ics,text/calendar" />
             </label>
           </div>
@@ -225,22 +250,16 @@
         </div>
 
         <div class="sync-box">
-          <div class="sync-box-title">Export do Apple / Google Kalendáře</div>
-          <p class="sync-desc">
-            Stáhne soubor <strong>flowcal.ics</strong> – po otevření na telefonu nebo počítači můžeš události snadno přidat do systémového kalendáře.
-          </p>
-          <button type="button" class="secondary-btn full-width" id="exportIcsBtn">Stáhnout flowcal.ics</button>
+          <div class="sync-box-title" data-i18n="icsExportTitle">Export do Apple / Google Kalendáře</div>
+          <button type="button" class="secondary-btn full-width" id="exportIcsBtn" data-i18n="downloadIcs">Stáhnout flowcal.ics</button>
         </div>
 
         <div class="sync-box">
-          <div class="sync-box-title">Záloha a obnova dat (JSON)</div>
-          <p class="sync-desc">
-            Ulož si zálohu všech svých událostí a režimů nebo ji kdykoliv obnov.
-          </p>
+          <div class="sync-box-title" data-i18n="backupTitle">Záloha a obnova dat (JSON)</div>
           <div class="row-2">
-            <button type="button" class="secondary-btn" id="exportJsonBtn">Exportovat zálohu</button>
+            <button type="button" class="secondary-btn" id="exportJsonBtn" data-i18n="exportJson">Exportovat zálohu</button>
             <label class="file-btn secondary-btn">
-              <span>Obnovit zálohu</span>
+              <span data-i18n="importJson">Obnovit zálohu</span>
               <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
             </label>
           </div>

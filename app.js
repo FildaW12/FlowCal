@@ -1,5 +1,6 @@
 const STORAGE_KEY = "flowcal_events_v2";
 const THEME_KEY = "flowcal_theme";
+const COUNTRY_KEY = "flowcal_country";
 
 const ICONS = {
   sun: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
@@ -16,8 +17,154 @@ const ICONS = {
   gift: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`
 };
 
-// Celoroční české jmeniny (MM-DD)
-const NAMEDAYS = {
+// Jazykový slovník (CS pro CZ/SK, EN pro ostatní zvolené státy)
+const I18N = {
+  cs: {
+    today: "Dnes",
+    month: "Měsíc",
+    week: "Týden",
+    modeAll: "Vše",
+    modeSchool: "Škola",
+    modeWork: "Práce",
+    modeFree: "Volno",
+    bannerAll: "Zobrazeno: Všechny kalendáře",
+    bannerSchool: "Režim: Školní rozvrh",
+    bannerWork: "Režim: Pracovní kalendář",
+    bannerFree: "Režim: Volný čas & koníčky",
+    emptyDay: "Pro vybraný den tu zatím nic není. Klepni na + vpravo dole a přidej událost nebo nahraj rozvrh.",
+    modalCreate: "Nová událost / plán",
+    modalEdit: "Upravit událost",
+    fieldTitle: "Název události / plánu",
+    fieldCategory: "Kalendář (režim)",
+    fieldRepeat: "Opakování",
+    fieldStartDate: "Od dne",
+    fieldEndDate: "Do dne",
+    fieldStartTime: "Začátek",
+    fieldEndTime: "Konec",
+    fieldReminder: "Upozornění dopředu",
+    fieldLocation: "Místo / poznámka",
+    fieldColor: "Barva štítku nebo vlastní barva",
+    customColor: "Vlastní",
+    delete: "Smazat",
+    saveAndNext: "+ Další",
+    save: "Uložit",
+    saveChanges: "Uložit změny",
+    liveBadge: "Probíhá",
+    holidayPrefix: "Státní svátek",
+    namedayPrefix: "Svátek má",
+    repNone: "Žádné",
+    repDaily: "Každý den",
+    repWeekly: "Každý týden",
+    repMonthly: "Každý měsíc",
+    repYearly: "Každý rok",
+    remNone: "Bez upozornění",
+    rem5: "5 minut předem",
+    rem15: "15 minut předem",
+    rem30: "30 minut předem",
+    rem60: "1 hodinu předem",
+    rem1440: "1 den předem",
+    remTag5: "5 min předem",
+    remTag15: "15 min předem",
+    remTag30: "30 min předem",
+    remTag60: "1 hod předem",
+    remTag1440: "1 den předem",
+    reminderAlert: "Připomínka",
+    syncTitle: "Země, jazyk, .ics a záloha",
+    regionBoxTitle: "Země, svátky a jazyk aplikace",
+    regionBoxDesc: "Vyber stát pro celoroční svátky v kalendáři. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.",
+    countryLabel: "Země / kalendář svátků",
+    icsImportTitle: "Importovat rozvrh nebo kalendář (.ics)",
+    icsImportDesc: "Nahraj .ics soubor z Apple/Google Kalendáře nebo rozvrhu a přiřaď ho ke režimu.",
+    targetMode: "Cílový režim",
+    pickIcs: ".ics soubor",
+    icsEmpty: "V souboru nebyly nalezeny žádné události.",
+    icsError: "Soubor se nepodařilo přečíst.",
+    icsImported: (n, cat) => `Načteno ${n} událostí do režimu ${cat}.`,
+    icsExportTitle: "Export do Apple / Google Kalendáře",
+    downloadIcs: "Stáhnout flowcal.ics",
+    backupTitle: "Záloha a obnova dat (JSON)",
+    exportJson: "Exportovat zálohu",
+    importJson: "Obnovit zálohu",
+    jsonRestored: (n) => `Obnoveno ${n} událostí ze zálohy.`,
+    jsonInvalid: "Neplatný formát JSON zálohy.",
+    weekdays: ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"],
+    months: ["Leden", "Únor", "Březen", "Duben", "Květen", "Červen", "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"]
+  },
+  en: {
+    today: "Today",
+    month: "Month",
+    week: "Week",
+    modeAll: "All",
+    modeSchool: "School",
+    modeWork: "Work",
+    modeFree: "Free",
+    bannerAll: "Showing: All calendars",
+    bannerSchool: "Mode: School schedule",
+    bannerWork: "Mode: Work calendar",
+    bannerFree: "Mode: Free time & personal",
+    emptyDay: "Nothing scheduled for this day yet. Tap + at the bottom right to add an event or import a schedule.",
+    modalCreate: "New event / plan",
+    modalEdit: "Edit event",
+    fieldTitle: "Event / plan title",
+    fieldCategory: "Calendar (mode)",
+    fieldRepeat: "Repeat",
+    fieldStartDate: "From date",
+    fieldEndDate: "To date",
+    fieldStartTime: "Start",
+    fieldEndTime: "End",
+    fieldReminder: "Reminder before",
+    fieldLocation: "Location / note",
+    fieldColor: "Tag color or custom color",
+    customColor: "Custom",
+    delete: "Delete",
+    saveAndNext: "+ Next",
+    save: "Save",
+    saveChanges: "Save changes",
+    liveBadge: "Live",
+    holidayPrefix: "Holiday",
+    namedayPrefix: "Nameday",
+    repNone: "None",
+    repDaily: "Every day",
+    repWeekly: "Every week",
+    repMonthly: "Every month",
+    repYearly: "Every year",
+    remNone: "No reminder",
+    rem5: "5 minutes before",
+    rem15: "15 minutes before",
+    rem30: "30 minutes before",
+    rem60: "1 hour before",
+    rem1440: "1 day before",
+    remTag5: "5m before",
+    remTag15: "15m before",
+    remTag30: "30m before",
+    remTag60: "1h before",
+    remTag1440: "1d before",
+    reminderAlert: "Reminder",
+    syncTitle: "Country, language, .ics & backup",
+    regionBoxTitle: "Country, holidays & app language",
+    regionBoxDesc: "Choose a country for year-round holidays. CZ/SK uses Czech, other countries switch the UI to English.",
+    countryLabel: "Country / holiday calendar",
+    icsImportTitle: "Import schedule or calendar (.ics)",
+    icsImportDesc: "Upload an .ics file from Apple/Google Calendar or a timetable and assign it to a mode.",
+    targetMode: "Target mode",
+    pickIcs: ".ics file",
+    icsEmpty: "No events found in this file.",
+    icsError: "Could not read the file.",
+    icsImported: (n, cat) => `Imported ${n} events into ${cat}.`,
+    icsExportTitle: "Export to Apple / Google Calendar",
+    downloadIcs: "Download flowcal.ics",
+    backupTitle: "Backup & restore (JSON)",
+    exportJson: "Export backup",
+    importJson: "Restore backup",
+    jsonRestored: (n) => `Restored ${n} events from backup.`,
+    jsonInvalid: "Invalid JSON backup file.",
+    weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  }
+};
+
+// Celoroční české jmeniny (zobrazují se při zvoleném CZ)
+const NAMEDAYS_CZ = {
   "01-01": "Nový rok", "01-02": "Karina", "01-03": "Radmila", "01-04": "Diana", "01-05": "Dalimil",
   "01-06": "Tři králové", "01-07": "Vilma", "01-08": "Čestmír", "01-09": "Vladan", "01-10": "Břetislav",
   "01-11": "Bohdana", "01-12": "Pravoslav", "01-13": "Edita", "01-14": "Radovan", "01-15": "Alice",
@@ -99,68 +246,175 @@ const NAMEDAYS = {
   "12-30": "David", "12-31": "Silvestr"
 };
 
-const STATE_HOLIDAYS = {
-  "01-01": "Nový rok / Den obnovy sam. českého státu",
-  "05-01": "Svátek práce",
-  "05-08": "Den vítězství",
-  "07-05": "Den slovanských věrozvěstů Cyrila a Metoděje",
-  "07-06": "Den upálení mistra Jana Husa",
-  "09-28": "Den české státnosti",
-  "10-28": "Den vzniku samostatného československého státu",
-  "11-17": "Den boje za svobodu a demokracii",
-  "12-24": "Štědrý den",
-  "12-25": "1. svátek vánoční",
-  "12-26": "2. svátek vánoční"
+// Státní svátky po celý rok pro 7 zemí: CZ, SK, GB, US, DE, ES, FR
+const COUNTRY_HOLIDAYS = {
+  CZ: {
+    "01-01": "Nový rok / Den obnovy sam. českého státu",
+    "05-01": "Svátek práce",
+    "05-08": "Den vítězství",
+    "07-05": "Den slovanských věrozvěstů Cyrila a Metoděje",
+    "07-06": "Den upálení mistra Jana Husa",
+    "09-28": "Den české státnosti",
+    "10-28": "Den vzniku samostatného československého státu",
+    "11-17": "Den boje za svobodu a demokracii",
+    "12-24": "Štědrý den",
+    "12-25": "1. svátek vánoční",
+    "12-26": "2. svátek vánoční"
+  },
+  SK: {
+    "01-01": "Deň vzniku Slovenskej republiky",
+    "01-06": "Zjavenie Pána (Traja králi)",
+    "05-01": "Sviatok práce",
+    "05-08": "Deň víťazstva nad fašizmom",
+    "07-05": "Sviatok svätého Cyrila a Metoda",
+    "08-29": "Výročie SNP",
+    "09-01": "Deň Ústavy Slovenskej republiky",
+    "09-15": "Sedembolestná Panna Mária",
+    "11-01": "Sviatok všetkých svätých",
+    "12-24": "Štedrý deň",
+    "12-25": "Prvý sviatok vianočný",
+    "12-26": "Druhý sviatok vianočný"
+  },
+  GB: {
+    "01-01": "New Year's Day",
+    "12-25": "Christmas Day",
+    "12-26": "Boxing Day"
+  },
+  US: {
+    "01-01": "New Year's Day",
+    "06-19": "Juneteenth National Independence Day",
+    "07-04": "Independence Day",
+    "11-11": "Veterans Day",
+    "12-25": "Christmas Day"
+  },
+  DE: {
+    "01-01": "New Year's Day",
+    "05-01": "Labor Day",
+    "10-03": "German Unity Day",
+    "12-25": "Christmas Day",
+    "12-26": "Second Day of Christmas"
+  },
+  ES: {
+    "01-01": "New Year's Day",
+    "01-06": "Epiphany",
+    "05-01": "Labor Day",
+    "08-15": "Assumption of Mary",
+    "10-12": "National Day of Spain",
+    "11-01": "All Saints' Day",
+    "12-06": "Constitution Day",
+    "12-08": "Immaculate Conception",
+    "12-25": "Christmas Day"
+  },
+  FR: {
+    "01-01": "New Year's Day",
+    "05-01": "Labor Day",
+    "05-08": "Victory in Europe Day",
+    "07-14": "Bastille Day",
+    "08-15": "Assumption of Mary",
+    "11-01": "All Saints' Day",
+    "11-11": "Armistice Day",
+    "12-25": "Christmas Day"
+  }
 };
 
-const MODE_INFO = {
-  all: { label: "Zobrazeno: Všechny kalendáře", color: "#6366f1" },
-  school: { label: "Režim: Školní rozvrh", color: "#06b6d4" },
-  work: { label: "Režim: Pracovní kalendář", color: "#f59e0b" },
-  free: { label: "Režim: Volný čas & koníčky", color: "#10b981" }
+// Výpočet pohyblivých velikonoc (gregoriánský kalendář)
+function getEasterSunday(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+function getHolidayForDate(dateObj, country) {
+  const md = toMonthDay(dateObj);
+  const staticMap = COUNTRY_HOLIDAYS[country] || COUNTRY_HOLIDAYS.CZ;
+  if (staticMap[md]) return staticMap[md];
+
+  // Pohyblivé svátky vázané na Velikonoční neděli
+  const easter = getEasterSunday(dateObj.getFullYear());
+  const addDays = (base, offset) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+  const goodFridayStr = toDateStr(addDays(easter, -2));
+  const easterMonStr = toDateStr(addDays(easter, 1));
+  const targetStr = toDateStr(dateObj);
+
+  if (country === "CZ") {
+    if (targetStr === goodFridayStr) return "Velký pátek";
+    if (targetStr === easterMonStr) return "Velikonoční pondělí";
+  } else if (country === "SK") {
+    if (targetStr === goodFridayStr) return "Veľký piatok";
+    if (targetStr === easterMonStr) return "Veľkonočný pondelok";
+  } else if (country === "GB" || country === "DE") {
+    if (targetStr === goodFridayStr) return "Good Friday";
+    if (targetStr === easterMonStr) return "Easter Monday";
+  } else if (country === "FR") {
+    if (targetStr === easterMonStr) return "Easter Monday";
+  } else if (country === "ES") {
+    if (targetStr === goodFridayStr) return "Good Friday";
+  }
+
+  return null;
+}
+
+const CATEGORY_ICONS = {
+  school: ICONS.school,
+  work: ICONS.work,
+  free: ICONS.free
 };
 
-const CATEGORY_META = {
-  school: { label: "Škola", icon: ICONS.school, defaultColor: "#06b6d4" },
-  work: { label: "Práce", icon: ICONS.work, defaultColor: "#f59e0b" },
-  free: { label: "Volno", icon: ICONS.free, defaultColor: "#10b981" }
+const CATEGORY_COLORS = {
+  school: "#06b6d4",
+  work: "#f59e0b",
+  free: "#10b981"
 };
-
-const REPEAT_LABELS = {
-  none: null,
-  daily: "Každý den",
-  weekly: "Každý týden",
-  monthly: "Každý měsíc",
-  yearly: "Každý rok"
-};
-
-const REMINDER_LABELS = {
-  0: null,
-  5: "5 min předem",
-  15: "15 min předem",
-  30: "30 min předem",
-  60: "1 hod předem",
-  1440: "1 den předem"
-};
-
-const WEEKDAY_LABELS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
-const MONTH_NAMES = [
-  "Leden", "Únor", "Březen", "Duben", "Květen", "Červen",
-  "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"
-];
 
 let selectedDate = new Date();
 let anchorDate = new Date();
 let isMonthView = true;
 let activeMode = "all";
 let selectedColor = "#6366f1";
+let currentCountry = localStorage.getItem(COUNTRY_KEY) || "CZ";
 const notifiedKeys = new Set();
+
+function getLang() {
+  return currentCountry === "CZ" || currentCountry === "SK" ? "cs" : "en";
+}
+
+function t(key) {
+  const lang = getLang();
+  return I18N[lang][key] ?? I18N.cs[key] ?? key;
+}
 
 document.querySelectorAll(".mode-icon").forEach((el) => {
   const key = el.dataset.icon;
   if (ICONS[key]) el.innerHTML = ICONS[key];
 });
 document.getElementById("syncBtn").innerHTML = ICONS.sync;
+
+function applyTranslations() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.dataset.i18n;
+    const val = t(k);
+    if (typeof val === "string") el.textContent = val;
+  });
+
+  const isEditing = Boolean(document.getElementById("evEditId").value);
+  document.getElementById("modalTitle").textContent = isEditing ? t("modalEdit") : t("modalCreate");
+  document.getElementById("submitEventBtn").textContent = isEditing ? t("saveChanges") : t("save");
+}
 
 function toDateStr(d) {
   const y = d.getFullYear();
@@ -201,7 +455,7 @@ const initialTodayStr = toDateStr(new Date());
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
   {
     id: 1,
-    title: "Matematika — přednáška",
+    title: "Matematika",
     category: "school",
     repeat: "weekly",
     startDate: initialTodayStr,
@@ -209,12 +463,12 @@ let events = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
     start: "08:00",
     end: "09:30",
     reminderMinutes: 15,
-    location: "Učebna A2",
+    location: "A2",
     color: "#06b6d4"
   },
   {
     id: 2,
-    title: "Týmový sprint",
+    title: "Sprint",
     category: "work",
     repeat: "none",
     startDate: initialTodayStr,
@@ -222,12 +476,12 @@ let events = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
     start: "14:00",
     end: "15:30",
     reminderMinutes: 30,
-    location: "Online / Hovor",
+    location: "Online",
     color: "#f59e0b"
   },
   {
     id: 3,
-    title: "Posilovna",
+    title: "Gym",
     category: "free",
     repeat: "none",
     startDate: initialTodayStr,
@@ -235,7 +489,7 @@ let events = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
     start: "17:30",
     end: "19:00",
     reminderMinutes: 15,
-    location: "Form Factory",
+    location: "",
     color: "#10b981"
   }
 ];
@@ -298,7 +552,6 @@ function occursOnDate(ev, dateObj) {
   }
 
   if (dateObj < startObj) return false;
-
   if (repeat === "daily") return true;
 
   if (repeat === "weekly") {
@@ -348,31 +601,59 @@ function getEventTimeStatus(ev, dateObj) {
   };
 }
 
+function getRepeatLabel(repeat) {
+  const map = {
+    daily: t("repDaily"),
+    weekly: t("repWeekly"),
+    monthly: t("repMonthly"),
+    yearly: t("repYearly")
+  };
+  return map[repeat] || null;
+}
+
+function getReminderTagLabel(mins) {
+  const map = {
+    5: t("remTag5"),
+    15: t("remTag15"),
+    30: t("remTag30"),
+    60: t("remTag60"),
+    1440: t("remTag1440")
+  };
+  return map[Number(mins)] || null;
+}
+
+function getCategoryLabel(cat) {
+  if (cat === "school") return t("modeSchool");
+  if (cat === "work") return t("modeWork");
+  if (cat === "free") return t("modeFree");
+  return cat;
+}
+
 function renderHeader() {
   const headingDate = isMonthView ? anchorDate : selectedDate;
+  const months = t("months");
   document.getElementById("monthTitle").textContent =
-    `${MONTH_NAMES[headingDate.getMonth()]} ${headingDate.getFullYear()}`;
+    `${months[headingDate.getMonth()]} ${headingDate.getFullYear()}`;
 
-  const md = toMonthDay(selectedDate);
-  const stateHoliday = STATE_HOLIDAYS[md];
-  const nameday = NAMEDAYS[md];
+  const holiday = getHolidayForDate(selectedDate, currentCountry);
+  const nameday = currentCountry === "CZ" ? NAMEDAYS_CZ[toMonthDay(selectedDate)] : null;
 
   const pill = document.getElementById("holidayInfo");
-  if (stateHoliday) {
-    pill.innerHTML = `${ICONS.gift} <span>Státní svátek: ${stateHoliday}</span>`;
+  if (holiday) {
+    pill.innerHTML = `${ICONS.gift} <span>${t("holidayPrefix")}: ${holiday}</span>`;
   } else if (nameday) {
-    pill.innerHTML = `${ICONS.gift} <span>Svátek má: ${nameday}</span>`;
+    pill.innerHTML = `${ICONS.gift} <span>${t("namedayPrefix")}: ${nameday}</span>`;
   } else {
-    pill.innerHTML = `<span>${selectedDate.getDate()}. ${selectedDate.getMonth() + 1}. ${selectedDate.getFullYear()}</span>`;
+    pill.innerHTML = `<span>${currentCountry} · ${selectedDate.getDate()}. ${selectedDate.getMonth() + 1}. ${selectedDate.getFullYear()}</span>`;
   }
 
   const toggleBtn = document.getElementById("viewToggleBtn");
   const toggleLabel = document.getElementById("viewToggleLabel");
   if (isMonthView) {
-    toggleLabel.textContent = "Měsíc";
+    toggleLabel.textContent = t("month");
     toggleBtn.classList.remove("collapsed");
   } else {
-    toggleLabel.textContent = "Týden";
+    toggleLabel.textContent = t("week");
     toggleBtn.classList.add("collapsed");
   }
 }
@@ -384,8 +665,9 @@ function renderCalendarGrid() {
   const todayStr = toDateStr(new Date());
   const selectedStr = toDateStr(selectedDate);
   const cells = buildCalendarDays();
+  const weekdays = t("weekdays");
 
-  const headersHtml = WEEKDAY_LABELS.map((d, idx) => {
+  const headersHtml = weekdays.map((d, idx) => {
     const isWeekend = idx >= 5;
     return `<div class="weekday-label ${isWeekend ? "weekend" : ""}">${d}</div>`;
   }).join("");
@@ -434,20 +716,16 @@ function renderTimeline() {
   const list = getEventsForDate(selectedDate);
 
   if (list.length === 0) {
-    timeline.innerHTML = `
-      <div class="empty-state">
-        Pro vybraný den tu zatím nic není.<br/>
-        Klepni na <strong>+</strong> vpravo dole a přidej událost nebo nahraj rozvrh.
-      </div>
-    `;
+    timeline.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyDay"))}</div>`;
     return;
   }
 
   timeline.innerHTML = list
     .map((ev) => {
-      const cat = CATEGORY_META[ev.category] || { label: ev.category, icon: "" };
-      const repeatText = REPEAT_LABELS[ev.repeat || "none"];
-      const reminderText = REMINDER_LABELS[Number(ev.reminderMinutes || 0)];
+      const catLabel = getCategoryLabel(ev.category);
+      const catIcon = CATEGORY_ICONS[ev.category] || "";
+      const repeatText = getRepeatLabel(ev.repeat || (ev.recurring ? "weekly" : "none"));
+      const reminderText = getReminderTagLabel(ev.reminderMinutes || 0);
       const startStr = ev.startDate || ev.dateStr;
       const endStr = ev.endDate || startStr;
       const isMultiDay = startStr !== endStr;
@@ -467,18 +745,18 @@ function renderTimeline() {
           <div>
             <div class="event-time">
               <span>${ev.start} – ${ev.end}</span>
-              ${status.isLive ? `<span class="live-pill">Probíhá</span>` : ""}
+              ${status.isLive ? `<span class="live-pill">${escapeHtml(t("liveBadge"))}</span>` : ""}
               ${isMultiDay ? `<span class="badge">${formatShortDate(startStr)} – ${formatShortDate(endStr)}</span>` : ""}
             </div>
             <div class="event-title">${escapeHtml(ev.title)}</div>
             <div class="event-meta">
-              <span class="badge">${cat.icon}<span>${cat.label}</span></span>
-              ${repeatText ? `<span class="meta-tag">${ICONS.repeat}<span>${repeatText}</span></span>` : ""}
-              ${reminderText ? `<span class="meta-tag">${ICONS.bell}<span>${reminderText}</span></span>` : ""}
+              <span class="badge">${catIcon}<span>${escapeHtml(catLabel)}</span></span>
+              ${repeatText ? `<span class="meta-tag">${ICONS.repeat}<span>${escapeHtml(repeatText)}</span></span>` : ""}
+              ${reminderText ? `<span class="meta-tag">${ICONS.bell}<span>${escapeHtml(reminderText)}</span></span>` : ""}
               ${ev.location ? `<span class="meta-tag">${ICONS.pin}<span>${escapeHtml(ev.location)}</span></span>` : ""}
             </div>
           </div>
-          <button class="delete-ev" data-id="${ev.id}" title="Smazat" aria-label="Smazat">${ICONS.trash}</button>
+          <button class="delete-ev" data-id="${ev.id}" aria-label="${escapeHtml(t("delete"))}">${ICONS.trash}</button>
         </div>
       `;
     })
@@ -505,12 +783,19 @@ function renderTimeline() {
 }
 
 function renderModeBanner() {
-  const info = MODE_INFO[activeMode];
-  document.getElementById("modeLabel").textContent = info.label;
+  const bannerMap = {
+    all: { text: t("bannerAll"), color: "#6366f1" },
+    school: { text: t("bannerSchool"), color: "#06b6d4" },
+    work: { text: t("bannerWork"), color: "#f59e0b" },
+    free: { text: t("bannerFree"), color: "#10b981" }
+  };
+  const info = bannerMap[activeMode] || bannerMap.all;
+  document.getElementById("modeLabel").textContent = info.text;
   document.getElementById("modeDot").style.background = info.color;
 }
 
 function renderAll() {
+  applyTranslations();
   renderHeader();
   renderCalendarGrid();
   renderModeBanner();
@@ -518,7 +803,7 @@ function renderAll() {
 }
 
 function escapeHtml(str) {
-  return str.replace(/[&<>"']/g, (m) => ({
+  return String(str).replace(/[&<>"']/g, (m) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[m]));
 }
@@ -557,7 +842,7 @@ function parseIcsContent(icsText, category) {
   const unfolded = icsText.replace(/\r?\n[ \t]/g, "");
   const blocks = unfolded.split(/BEGIN:VEVENT/i).slice(1);
   const imported = [];
-  const defaultColor = CATEGORY_META[category]?.defaultColor || "#06b6d4";
+  const defaultColor = CATEGORY_COLORS[category] || "#06b6d4";
 
   blocks.forEach((block, idx) => {
     const endIdx = block.search(/END:VEVENT/i);
@@ -617,7 +902,7 @@ function generateIcsFromEvents(list) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//FlowCal//Schedule//CS",
+    "PRODID:-//FlowCal//Schedule//EN",
     "CALSCALE:GREGORIAN"
   ];
 
@@ -728,7 +1013,8 @@ function checkReminders() {
       if (notifiedKeys.has(key)) return;
       notifiedKeys.add(key);
 
-      const text = `Připomínka: ${ev.title} v ${ev.start} (${REMINDER_LABELS[minsBefore]})`;
+      const tag = getReminderTagLabel(minsBefore) || "";
+      const text = `${t("reminderAlert")}: ${ev.title} (${ev.start}${tag ? " · " + tag : ""})`;
       showInAppReminder(text);
 
       if ("Notification" in window && Notification.permission === "granted") {
@@ -780,22 +1066,42 @@ themeToggle.addEventListener("click", () => {
   renderTimeline();
 });
 
+// Výběr barvy (předvolby + vlastní color picker)
+const customColorInput = document.getElementById("evCustomColor");
+const customColorChip = customColorInput.closest(".custom-color-chip");
+
+function setColorSwatch(color) {
+  const normalized = (color || "#6366f1").toLowerCase();
+  selectedColor = normalized;
+
+  let matchedPreset = false;
+  document.querySelectorAll(".color-swatch").forEach((s) => {
+    const isMatch = s.dataset.color.toLowerCase() === normalized;
+    s.classList.toggle("selected", isMatch);
+    if (isMatch) matchedPreset = true;
+  });
+
+  customColorInput.value = normalized;
+  customColorChip.classList.toggle("selected", !matchedPreset);
+}
+
+document.querySelectorAll(".color-swatch").forEach((swatch) => {
+  swatch.addEventListener("click", () => {
+    setColorSwatch(swatch.dataset.color);
+  });
+});
+
+customColorInput.addEventListener("input", (e) => {
+  setColorSwatch(e.target.value);
+});
+
 // Modální okno události
 const modal = document.getElementById("eventModal");
-const modalTitle = document.getElementById("modalTitle");
 const editIdInput = document.getElementById("evEditId");
 const deleteFromModalBtn = document.getElementById("deleteFromModalBtn");
 const saveAndAddAnotherBtn = document.getElementById("saveAndAddAnotherBtn");
-const submitEventBtn = document.getElementById("submitEventBtn");
 const startDateInput = document.getElementById("evStartDate");
 const endDateInput = document.getElementById("evEndDate");
-
-function setColorSwatch(color) {
-  selectedColor = color || "#6366f1";
-  document.querySelectorAll(".color-swatch").forEach((s) => {
-    s.classList.toggle("selected", s.dataset.color === selectedColor);
-  });
-}
 
 function closeEventModal() {
   modal.classList.add("hidden");
@@ -821,209 +1127,27 @@ function resetCreateFields(keepCategoryAndColor = false) {
   } else {
     const cat = activeMode !== "all" ? activeMode : "school";
     document.getElementById("evCategory").value = cat;
-    setColorSwatch(CATEGORY_META[cat]?.defaultColor || "#6366f1");
+    setColorSwatch(CATEGORY_COLORS[cat] || "#6366f1");
   }
 }
 
 function openModalForCreate() {
   editIdInput.value = "";
-  modalTitle.textContent = "Nová událost / plán";
-  submitEventBtn.textContent = "Uložit";
   deleteFromModalBtn.classList.add("hidden");
   saveAndAddAnotherBtn.classList.remove("hidden");
   document.getElementById("evStart").value = "08:00";
   document.getElementById("evEnd").value = "09:30";
   resetCreateFields(false);
+  applyTranslations();
   modal.classList.remove("hidden");
 }
 
 function openModalForEdit(ev) {
   editIdInput.value = String(ev.id);
-  modalTitle.textContent = "Upravit událost";
-  submitEventBtn.textContent = "Uložit změny";
   deleteFromModalBtn.classList.remove("hidden");
   saveAndAddAnotherBtn.classList.add("hidden");
 
   document.getElementById("evTitle").value = ev.title;
   document.getElementById("evCategory").value = ev.category || "school";
   document.getElementById("evRepeat").value = ev.repeat || (ev.recurring ? "weekly" : "none");
-  const sDate = ev.startDate || ev.dateStr || toDateStr(selectedDate);
-  const eDate = ev.endDate || sDate;
-  startDateInput.value = sDate;
-  endDateInput.value = eDate;
-  document.getElementById("evStart").value = ev.start || "08:00";
-  document.getElementById("evEnd").value = ev.end || "09:30";
-  document.getElementById("evReminder").value = String(ev.reminderMinutes ?? 0);
-  document.getElementById("evLocation").value = ev.location || "";
-  setColorSwatch(ev.color || "#6366f1");
-
-  modal.classList.remove("hidden");
-}
-
-async function saveEventFromForm(keepOpenForNext = false) {
-  const titleInput = document.getElementById("evTitle");
-  if (!titleInput.value.trim()) {
-    titleInput.reportValidity();
-    return;
-  }
-
-  const reminderMinutes = Number(document.getElementById("evReminder").value || 0);
-  if (reminderMinutes > 0 && "Notification" in window && Notification.permission === "default") {
-    try {
-      await Notification.requestPermission();
-    } catch (_) {
-      // Ignorovat zamítnutí
-    }
-  }
-
-  const startVal = startDateInput.value;
-  const endVal = endDateInput.value < startVal ? startVal : endDateInput.value;
-  const existingId = Number(editIdInput.value);
-
-  const payload = {
-    id: existingId || Date.now(),
-    title: titleInput.value.trim(),
-    category: document.getElementById("evCategory").value,
-    repeat: document.getElementById("evRepeat").value,
-    startDate: startVal,
-    endDate: endVal,
-    start: document.getElementById("evStart").value,
-    end: document.getElementById("evEnd").value,
-    reminderMinutes,
-    location: document.getElementById("evLocation").value.trim(),
-    color: selectedColor
-  };
-
-  if (existingId) {
-    events = events.map((item) => (item.id === existingId ? payload : item));
-  } else {
-    events.push(payload);
-  }
-
-  saveEvents();
-  renderAll();
-
-  if (keepOpenForNext) {
-    resetCreateFields(true);
-    titleInput.focus();
-  } else {
-    closeEventModal();
-  }
-}
-
-document.getElementById("addEventBtn").addEventListener("click", openModalForCreate);
-document.getElementById("closeModal").addEventListener("click", closeEventModal);
-saveAndAddAnotherBtn.addEventListener("click", () => saveEventFromForm(true));
-
-document.getElementById("eventForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  saveEventFromForm(false);
-});
-
-deleteFromModalBtn.addEventListener("click", () => {
-  const id = Number(editIdInput.value);
-  if (!id) return;
-  events = events.filter((item) => item.id !== id);
-  saveEvents();
-  closeEventModal();
-  renderAll();
-});
-
-startDateInput.addEventListener("change", () => {
-  if (endDateInput.value < startDateInput.value) {
-    endDateInput.value = startDateInput.value;
-  }
-});
-
-document.querySelectorAll(".color-swatch").forEach((swatch) => {
-  swatch.addEventListener("click", () => {
-    setColorSwatch(swatch.dataset.color);
-  });
-});
-
-// Modální okno synchronizace (.ics) a zálohy
-const syncModal = document.getElementById("syncModal");
-const icsStatus = document.getElementById("icsStatus");
-
-document.getElementById("syncBtn").addEventListener("click", () => {
-  icsStatus.textContent = "";
-  syncModal.classList.remove("hidden");
-});
-
-document.getElementById("closeSyncModal").addEventListener("click", () => {
-  syncModal.classList.add("hidden");
-});
-
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) closeEventModal();
-});
-
-syncModal.addEventListener("click", (e) => {
-  if (e.target === syncModal) syncModal.classList.add("hidden");
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if (!modal.classList.contains("hidden")) closeEventModal();
-    if (!syncModal.classList.contains("hidden")) syncModal.classList.add("hidden");
-  }
-});
-
-document.getElementById("icsFileInput").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const targetCat = document.getElementById("icsTargetCategory").value;
-
-  try {
-    const text = await file.text();
-    const parsed = parseIcsContent(text, targetCat);
-    if (!parsed.length) {
-      icsStatus.textContent = "V souboru nebyly nalezeny žádné události.";
-      return;
-    }
-    events = [...events, ...parsed];
-    saveEvents();
-    renderAll();
-    icsStatus.textContent = `Načteno ${parsed.length} událostí do režimu ${CATEGORY_META[targetCat].label}.`;
-  } catch (_) {
-    icsStatus.textContent = "Soubor se nepodařilo přečíst.";
-  } finally {
-    e.target.value = "";
-  }
-});
-
-document.getElementById("exportIcsBtn").addEventListener("click", () => {
-  const icsContent = generateIcsFromEvents(events);
-  triggerDownload(icsContent, "flowcal.ics", "text/calendar;charset=utf-8");
-});
-
-document.getElementById("exportJsonBtn").addEventListener("click", () => {
-  triggerDownload(JSON.stringify(events, null, 2), "flowcal-zaloha.json", "application/json");
-});
-
-document.getElementById("importJsonInput").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (Array.isArray(data)) {
-      events = data;
-      saveEvents();
-      renderAll();
-      icsStatus.textContent = `Obnoveno ${data.length} událostí ze zálohy.`;
-    }
-  } catch (_) {
-    icsStatus.textContent = "Neplatný formát JSON zálohy.";
-  } finally {
-    e.target.value = "";
-  }
-});
-
-// Registrace Service Workeru pro offline běh PWA
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-
-renderAll();
+  const sDate = ev.startDate || ev.dateStr || toDateStr
