@@ -1150,4 +1150,14 @@ function openModalForEdit(ev) {
   document.getElementById("evTitle").value = ev.title;
   document.getElementById("evCategory").value = ev.category || "school";
   document.getElementById("evRepeat").value = ev.repeat || (ev.recurring ? "weekly" : "none");
-  const sDate = ev.startDate || ev.dateStr || toDateStr
+  const sDate = ev.startDate || ev.dateStr || toDateStr(selectedDate);
+  document.getElementById("evStartDate").value = sDate;
+  document.getElementById("evEndDate").value = ev.endDate || sDate;
+  document.getElementById("evStart").value = ev.start || "08:00";
+  document.getElementById("evEnd").value = ev.end || "09:30";
+  document.getElementById("evReminder").value = String(ev.reminderMinutes ?? 15);
+  document.getElementById("evLocation").value = ev.location || "";
+  setColorSwatch(ev.color || CATEGORY_COLORS[ev.category || "school"] || "#6366f1");
+  applyTranslations();
+  modal.classList.remove("hidden");
+}
