@@ -8,6 +8,7 @@
   --border: #2a2f3d;
   --accent: #6366f1;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ui-scale: 1;
 }
 
 [data-theme="light"] {
@@ -27,6 +28,10 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: calc(16px * var(--ui-scale));
 }
 
 body {
@@ -49,6 +54,19 @@ body {
   position: relative;
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
+}
+
+/* Otočené pořadí ikon v hlavičce a spodní liště */
+.app-shell.swapped-layout .header-actions {
+  flex-direction: row-reverse;
+}
+
+.app-shell.swapped-layout .mode-switcher {
+  direction: rtl;
+}
+
+.app-shell.swapped-layout .mode-btn {
+  direction: ltr;
 }
 
 /* Toast upozornění */
@@ -114,7 +132,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 265px;
+  max-width: 235px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,7 +145,7 @@ body {
 
 .header-actions {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -136,8 +154,8 @@ body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 0.82rem;
+  padding: 7px 9px;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;

@@ -27,8 +27,9 @@
         <div class="month-title" id="monthTitle">Listopad 2026</div>
         <div class="holiday-pill" id="holidayInfo"></div>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="Sync & Region" aria-label="Sync and Region"></button>
+      <div class="header-actions" id="headerActions">
+        <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"></button>
+        <button class="icon-btn" id="syncBtn" title="Sync & ICS" aria-label="Sync and ICS"></button>
         <button class="icon-btn" id="todayBtn" data-i18n="today">Dnes</button>
         <button class="icon-btn" id="themeToggle" aria-label="Theme"></button>
       </div>
@@ -68,7 +69,7 @@
     </button>
 
     <!-- Spodní přepínač režimů -->
-    <nav class="mode-switcher">
+    <nav class="mode-switcher" id="modeSwitcher">
       <button class="mode-btn active" data-mode="all">
         <span class="mode-icon" data-icon="all"></span>
         <span data-i18n="modeAll">Vše</span>
@@ -196,13 +197,13 @@
     </div>
   </div>
 
-  <!-- Modální okno pro zemi/jazyk, iCal (.ics) synchronizaci a zálohu -->
-  <div class="modal-backdrop hidden" id="syncModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <!-- Modální okno pro nastavení (země, jazyk, velikost, rozložení ikon) -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
       <div class="modal-handle" aria-hidden="true"></div>
       <div class="modal-header">
-        <h2 id="syncModalTitle" data-i18n="syncTitle">Země, jazyk, .ics a záloha</h2>
-        <button class="close-btn" id="closeSyncModal" type="button" aria-label="Close">
+        <h2 id="settingsModalTitle" data-i18n="settingsTitle">Nastavení</h2>
+        <button class="close-btn" id="closeSettingsModal" type="button" aria-label="Close">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -211,22 +212,60 @@
         <div class="sync-box">
           <div class="sync-box-title" data-i18n="regionBoxTitle">Země, svátky a jazyk aplikace</div>
           <p class="sync-desc" data-i18n="regionBoxDesc">
-            Vyber stát pro celoroční svátky v kalendáři. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.
+            Vyber stát pro celoroční svátky. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.
           </p>
           <label>
             <span data-i18n="countryLabel">Země / kalendář svátků</span>
             <select id="countrySelect">
               <option value="CZ">Česko (CS + svátky & jmeniny)</option>
               <option value="SK">Slovensko (CS + SK svátky)</option>
-              <option value="GB">Velká Británie / UK (EN + UK holidays)</option>
-              <option value="US">USA (EN + US holidays)</option>
-              <option value="DE">Německo / Germany (EN + DE holidays)</option>
-              <option value="ES">Španělsko / Spain (EN + ES holidays)</option>
-              <option value="FR">Francie / France (EN + FR holidays)</option>
+              <option value="GB">United Kingdom (EN + UK holidays)</option>
+              <option value="US">United States (EN + US holidays)</option>
+              <option value="DE">Germany (EN + DE holidays)</option>
+              <option value="ES">Spain (EN + ES holidays)</option>
+              <option value="FR">France (EN + FR holidays)</option>
             </select>
           </label>
         </div>
 
+        <div class="sync-box">
+          <div class="sync-box-title" data-i18n="uiBoxTitle">Vzhled, velikost a rozložení ikon</div>
+          <div class="row-2">
+            <label>
+              <span data-i18n="fontSizeLabel">Velikost písma a prvků</span>
+              <select id="fontSizeSelect">
+                <option value="0.94" data-i18n="sizeCompact">Menší</option>
+                <option value="1" selected data-i18n="sizeNormal">Střední</option>
+                <option value="1.08" data-i18n="sizeLarge">Větší</option>
+              </select>
+            </label>
+
+            <label>
+              <span data-i18n="layoutLabel">Rozložení ikon</span>
+              <select id="iconLayoutSelect">
+                <option value="standard" data-i18n="layoutStandard">Standardní</option>
+                <option value="swapped" data-i18n="layoutSwapped">Otočené pořadí</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" class="primary-btn full-width" id="saveSettingsBtn" data-i18n="confirmAndContinue">Potvrdit nastavení</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modální okno pro iCal (.ics) synchronizaci a zálohu -->
+  <div class="modal-backdrop hidden" id="syncModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="syncModalTitle" data-i18n="syncTitle">.ics rozvrh a záloha</h2>
+        <button class="close-btn" id="closeSyncModal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sync-stack">
         <div class="sync-box">
           <div class="sync-box-title" data-i18n="icsImportTitle">Importovat rozvrh nebo kalendář (.ics)</div>
           <p class="sync-desc" data-i18n="icsImportDesc">

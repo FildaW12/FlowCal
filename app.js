@@ -1,10 +1,13 @@
-const STORAGE_KEY = "flowcal_events_v2";
-const THEME_KEY = "flowcal_theme";
-const COUNTRY_KEY = "flowcal_country";
+const STORAGE_KEY = "flowcal_events_v3";
+const THEME_KEY = "flowcal_theme_v3";
+const COUNTRY_KEY = "flowcal_country_v3";
+const FONT_SIZE_KEY = "flowcal_font_size_v3";
+const LAYOUT_KEY = "flowcal_icon_layout_v3";
 
 const ICONS = {
   sun: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
   moon: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   sync: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
   all: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
   school: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>`,
@@ -17,7 +20,6 @@ const ICONS = {
   gift: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`
 };
 
-// Jazykový slovník (CS pro CZ/SK, EN pro ostatní zvolené státy)
 const I18N = {
   cs: {
     today: "Dnes",
@@ -69,10 +71,20 @@ const I18N = {
     remTag60: "1 hod předem",
     remTag1440: "1 den předem",
     reminderAlert: "Připomínka",
-    syncTitle: "Země, jazyk, .ics a záloha",
+    settingsTitle: "Nastavení",
     regionBoxTitle: "Země, svátky a jazyk aplikace",
-    regionBoxDesc: "Vyber stát pro celoroční svátky v kalendáři. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.",
+    regionBoxDesc: "Vyber stát pro celoroční svátky. CZ/SK přepne rozhraní do češtiny, ostatní země do angličtiny.",
     countryLabel: "Země / kalendář svátků",
+    uiBoxTitle: "Vzhled, velikost a rozložení ikon",
+    fontSizeLabel: "Velikost písma a prvků",
+    sizeCompact: "Menší",
+    sizeNormal: "Střední",
+    sizeLarge: "Větší",
+    layoutLabel: "Rozložení ikon",
+    layoutStandard: "Standardní",
+    layoutSwapped: "Otočené pořadí",
+    confirmAndContinue: "Potvrdit nastavení",
+    syncTitle: ".ics rozvrh a záloha",
     icsImportTitle: "Importovat rozvrh nebo kalendář (.ics)",
     icsImportDesc: "Nahraj .ics soubor z Apple/Google Kalendáře nebo rozvrhu a přiřaď ho ke režimu.",
     targetMode: "Cílový režim",
@@ -140,10 +152,20 @@ const I18N = {
     remTag60: "1h before",
     remTag1440: "1d before",
     reminderAlert: "Reminder",
-    syncTitle: "Country, language, .ics & backup",
+    settingsTitle: "Settings",
     regionBoxTitle: "Country, holidays & app language",
     regionBoxDesc: "Choose a country for year-round holidays. CZ/SK uses Czech, other countries switch the UI to English.",
     countryLabel: "Country / holiday calendar",
+    uiBoxTitle: "Appearance, scale & icon layout",
+    fontSizeLabel: "Text & element scale",
+    sizeCompact: "Compact",
+    sizeNormal: "Default",
+    sizeLarge: "Large",
+    layoutLabel: "Icon layout",
+    layoutStandard: "Standard",
+    layoutSwapped: "Reversed order",
+    confirmAndContinue: "Save settings",
+    syncTitle: ".ics schedule & backup",
     icsImportTitle: "Import schedule or calendar (.ics)",
     icsImportDesc: "Upload an .ics file from Apple/Google Calendar or a timetable and assign it to a mode.",
     targetMode: "Target mode",
@@ -163,7 +185,6 @@ const I18N = {
   }
 };
 
-// Celoroční české jmeniny (zobrazují se při zvoleném CZ)
 const NAMEDAYS_CZ = {
   "01-01": "Nový rok", "01-02": "Karina", "01-03": "Radmila", "01-04": "Diana", "01-05": "Dalimil",
   "01-06": "Tři králové", "01-07": "Vilma", "01-08": "Čestmír", "01-09": "Vladan", "01-10": "Břetislav",
@@ -246,7 +267,6 @@ const NAMEDAYS_CZ = {
   "12-30": "David", "12-31": "Silvestr"
 };
 
-// Státní svátky po celý rok pro 7 zemí: CZ, SK, GB, US, DE, ES, FR
 const COUNTRY_HOLIDAYS = {
   CZ: {
     "01-01": "Nový rok / Den obnovy sam. českého státu",
@@ -317,7 +337,6 @@ const COUNTRY_HOLIDAYS = {
   }
 };
 
-// Výpočet pohyblivých velikonoc (gregoriánský kalendář)
 function getEasterSunday(year) {
   const a = year % 19;
   const b = Math.floor(year / 100);
@@ -341,7 +360,6 @@ function getHolidayForDate(dateObj, country) {
   const staticMap = COUNTRY_HOLIDAYS[country] || COUNTRY_HOLIDAYS.CZ;
   if (staticMap[md]) return staticMap[md];
 
-  // Pohyblivé svátky vázané na Velikonoční neděli
   const easter = getEasterSunday(dateObj.getFullYear());
   const addDays = (base, offset) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
   const goodFridayStr = toDateStr(addDays(easter, -2));
@@ -378,12 +396,17 @@ const CATEGORY_COLORS = {
   free: "#10b981"
 };
 
+const savedCountry = localStorage.getItem(COUNTRY_KEY);
+const isFirstVisit = !savedCountry;
+let currentCountry = savedCountry || "CZ";
+let currentFontSize = localStorage.getItem(FONT_SIZE_KEY) || "1";
+let currentIconLayout = localStorage.getItem(LAYOUT_KEY) || "standard";
+
 let selectedDate = new Date();
 let anchorDate = new Date();
 let isMonthView = true;
 let activeMode = "all";
 let selectedColor = "#6366f1";
-let currentCountry = localStorage.getItem(COUNTRY_KEY) || "CZ";
 const notifiedKeys = new Set();
 
 function getLang() {
@@ -399,7 +422,13 @@ document.querySelectorAll(".mode-icon").forEach((el) => {
   const key = el.dataset.icon;
   if (ICONS[key]) el.innerHTML = ICONS[key];
 });
+document.getElementById("settingsBtn").innerHTML = ICONS.gear;
 document.getElementById("syncBtn").innerHTML = ICONS.sync;
+
+function applyUiPreferences() {
+  document.documentElement.style.setProperty("--ui-scale", currentFontSize);
+  document.querySelector(".app-shell")?.classList.toggle("swapped-layout", currentIconLayout === "swapped");
+}
 
 function applyTranslations() {
   const lang = getLang();
@@ -795,6 +824,7 @@ function renderModeBanner() {
 }
 
 function renderAll() {
+  applyUiPreferences();
   applyTranslations();
   renderHeader();
   renderCalendarGrid();
@@ -1151,13 +1181,247 @@ function openModalForEdit(ev) {
   document.getElementById("evCategory").value = ev.category || "school";
   document.getElementById("evRepeat").value = ev.repeat || (ev.recurring ? "weekly" : "none");
   const sDate = ev.startDate || ev.dateStr || toDateStr(selectedDate);
-  document.getElementById("evStartDate").value = sDate;
-  document.getElementById("evEndDate").value = ev.endDate || sDate;
+  const eDate = ev.endDate || sDate;
+  startDateInput.value = sDate;
+  endDateInput.value = eDate;
   document.getElementById("evStart").value = ev.start || "08:00";
   document.getElementById("evEnd").value = ev.end || "09:30";
-  document.getElementById("evReminder").value = String(ev.reminderMinutes ?? 15);
+  document.getElementById("evReminder").value = String(ev.reminderMinutes ?? 0);
   document.getElementById("evLocation").value = ev.location || "";
-  setColorSwatch(ev.color || CATEGORY_COLORS[ev.category || "school"] || "#6366f1");
+  setColorSwatch(ev.color || "#6366f1");
+
   applyTranslations();
   modal.classList.remove("hidden");
+}
+
+async function saveEventFromForm(keepOpenForNext = false) {
+  const titleInput = document.getElementById("evTitle");
+  if (!titleInput.value.trim()) {
+    titleInput.reportValidity();
+    return;
+  }
+
+  const reminderMinutes = Number(document.getElementById("evReminder").value || 0);
+  if (reminderMinutes > 0 && "Notification" in window && Notification.permission === "default") {
+    try {
+      await Notification.requestPermission();
+    } catch (_) {
+      // Ignorovat zamítnutí
+    }
+  }
+
+  const startVal = startDateInput.value;
+  const endVal = endDateInput.value < startVal ? startVal : endDateInput.value;
+  const existingId = Number(editIdInput.value);
+
+  const payload = {
+    id: existingId || Date.now(),
+    title: titleInput.value.trim(),
+    category: document.getElementById("evCategory").value,
+    repeat: document.getElementById("evRepeat").value,
+    startDate: startVal,
+    endDate: endVal,
+    start: document.getElementById("evStart").value,
+    end: document.getElementById("evEnd").value,
+    reminderMinutes,
+    location: document.getElementById("evLocation").value.trim(),
+    color: selectedColor
+  };
+
+  if (existingId) {
+    events = events.map((item) => (item.id === existingId ? payload : item));
+  } else {
+    events.push(payload);
+  }
+
+  saveEvents();
+  renderAll();
+
+  if (keepOpenForNext) {
+    resetCreateFields(true);
+    titleInput.focus();
+  } else {
+    closeEventModal();
+  }
+}
+
+document.getElementById("addEventBtn").addEventListener("click", openModalForCreate);
+document.getElementById("closeModal").addEventListener("click", closeEventModal);
+saveAndAddAnotherBtn.addEventListener("click", () => saveEventFromForm(true));
+
+document.getElementById("eventForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveEventFromForm(false);
+});
+
+deleteFromModalBtn.addEventListener("click", () => {
+  const id = Number(editIdInput.value);
+  if (!id) return;
+  events = events.filter((item) => item.id !== id);
+  saveEvents();
+  closeEventModal();
+  renderAll();
+});
+
+startDateInput.addEventListener("change", () => {
+  if (endDateInput.value < startDateInput.value) {
+    endDateInput.value = startDateInput.value;
+  }
+});
+
+// Modální okno nastavení (země, jazyk, velikost, rozložení)
+const settingsModal = document.getElementById("settingsModal");
+const countrySelect = document.getElementById("countrySelect");
+const fontSizeSelect = document.getElementById("fontSizeSelect");
+const iconLayoutSelect = document.getElementById("iconLayoutSelect");
+
+function syncSettingsFormFromState() {
+  countrySelect.value = currentCountry;
+  fontSizeSelect.value = currentFontSize;
+  iconLayoutSelect.value = currentIconLayout;
+}
+
+function openSettingsModal() {
+  syncSettingsFormFromState();
+  applyTranslations();
+  settingsModal.classList.remove("hidden");
+}
+
+document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
+document.getElementById("closeSettingsModal").addEventListener("click", () => {
+  localStorage.setItem(COUNTRY_KEY, currentCountry);
+  settingsModal.classList.add("hidden");
+});
+
+countrySelect.addEventListener("change", (e) => {
+  currentCountry = e.target.value;
+  localStorage.setItem(COUNTRY_KEY, currentCountry);
+  renderAll();
+});
+
+fontSizeSelect.addEventListener("change", (e) => {
+  currentFontSize = e.target.value;
+  localStorage.setItem(FONT_SIZE_KEY, currentFontSize);
+  applyUiPreferences();
+});
+
+iconLayoutSelect.addEventListener("change", (e) => {
+  currentIconLayout = e.target.value;
+  localStorage.setItem(LAYOUT_KEY, currentIconLayout);
+  applyUiPreferences();
+});
+
+document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  currentCountry = countrySelect.value;
+  currentFontSize = fontSizeSelect.value;
+  currentIconLayout = iconLayoutSelect.value;
+  localStorage.setItem(COUNTRY_KEY, currentCountry);
+  localStorage.setItem(FONT_SIZE_KEY, currentFontSize);
+  localStorage.setItem(LAYOUT_KEY, currentIconLayout);
+  settingsModal.classList.add("hidden");
+  renderAll();
+});
+
+// Modální okno synchronizace (.ics) a zálohy
+const syncModal = document.getElementById("syncModal");
+const icsStatus = document.getElementById("icsStatus");
+
+document.getElementById("syncBtn").addEventListener("click", () => {
+  icsStatus.textContent = "";
+  applyTranslations();
+  syncModal.classList.remove("hidden");
+});
+
+document.getElementById("closeSyncModal").addEventListener("click", () => {
+  syncModal.classList.add("hidden");
+});
+
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) closeEventModal();
+});
+
+settingsModal.addEventListener("click", (e) => {
+  if (e.target === settingsModal) {
+    localStorage.setItem(COUNTRY_KEY, currentCountry);
+    settingsModal.classList.add("hidden");
+  }
+});
+
+syncModal.addEventListener("click", (e) => {
+  if (e.target === syncModal) syncModal.classList.add("hidden");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!modal.classList.contains("hidden")) closeEventModal();
+    if (!settingsModal.classList.contains("hidden")) {
+      localStorage.setItem(COUNTRY_KEY, currentCountry);
+      settingsModal.classList.add("hidden");
+    }
+    if (!syncModal.classList.contains("hidden")) syncModal.classList.add("hidden");
+  }
+});
+
+document.getElementById("icsFileInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const targetCat = document.getElementById("icsTargetCategory").value;
+
+  try {
+    const text = await file.text();
+    const parsed = parseIcsContent(text, targetCat);
+    if (!parsed.length) {
+      icsStatus.textContent = t("icsEmpty");
+      return;
+    }
+    events = [...events, ...parsed];
+    saveEvents();
+    renderAll();
+    icsStatus.textContent = t("icsImported")(parsed.length, getCategoryLabel(targetCat));
+  } catch (_) {
+    icsStatus.textContent = t("icsError");
+  } finally {
+    e.target.value = "";
+  }
+});
+
+document.getElementById("exportIcsBtn").addEventListener("click", () => {
+  const icsContent = generateIcsFromEvents(events);
+  triggerDownload(icsContent, "flowcal.ics", "text/calendar;charset=utf-8");
+});
+
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  triggerDownload(JSON.stringify(events, null, 2), "flowcal-backup.json", "application/json");
+});
+
+document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (Array.isArray(data)) {
+      events = data;
+      saveEvents();
+      renderAll();
+      icsStatus.textContent = t("jsonRestored")(data.length);
+    } else {
+      icsStatus.textContent = t("jsonInvalid");
+    }
+  } catch (_) {
+    icsStatus.textContent = t("jsonInvalid");
+  } finally {
+    e.target.value = "";
+  }
+});
+
+// Registrace Service Workeru
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+renderAll();
+if (isFirstVisit) {
+  openSettingsModal();
 }
