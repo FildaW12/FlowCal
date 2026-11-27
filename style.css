@@ -5,6 +5,8 @@
   --text: #f3f4f6;
   --text-muted: #9ca3af;
   --weekend-text: #c4b5fd;
+  --holiday-accent: #f43f5e;
+  --today-ring: #22d3ee;
   --border: #2a2f3d;
   --accent: #6366f1;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -18,6 +20,8 @@
   --text: #111827;
   --text-muted: #6b7280;
   --weekend-text: #4f46e5;
+  --holiday-accent: #e11d48;
+  --today-ring: #0284c7;
   --border: #e5e7eb;
   --accent: #4f46e5;
   --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
@@ -138,6 +142,12 @@ body {
   text-overflow: ellipsis;
 }
 
+.holiday-pill.is-holiday {
+  border-color: var(--holiday-accent);
+  color: var(--holiday-accent);
+  font-weight: 600;
+}
+
 .holiday-pill span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -255,7 +265,7 @@ body {
 .days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
+  gap: 6px;
   animation: gridFadeIn 0.2s ease;
 }
 
@@ -272,7 +282,7 @@ body {
 
 .day-cell {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 11px;
   min-height: 46px;
   padding: 5px 3px;
@@ -282,11 +292,16 @@ body {
   justify-content: space-between;
   cursor: pointer;
   color: var(--text);
-  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  position: relative;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background 0.15s ease, box-shadow 0.16s ease;
 }
 
 .day-cell.weekend:not(.selected) .day-num {
   color: var(--weekend-text);
+}
+
+.day-cell.holiday:not(.selected) .day-num {
+  color: var(--holiday-accent);
 }
 
 .calendar-grid-section.week-mode .day-cell {
@@ -299,15 +314,29 @@ body {
   opacity: 0.36;
 }
 
+/* Výrazné barevné obtažení dneška */
 .day-cell.today:not(.selected) {
-  border-color: var(--accent);
+  border: 2.5px solid var(--today-ring);
+  background: color-mix(in srgb, var(--today-ring) 10%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--today-ring) 35%, transparent);
 }
 
+.day-cell.today:not(.selected) .day-num {
+  color: var(--today-ring);
+}
+
+/* Zvětšený a zvýrazněný aktivně rozkliknutý den */
 .day-cell.selected {
   background: var(--accent);
-  border-color: var(--accent);
+  border: 2px solid #ffffff;
   color: #fff;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  transform: scale(1.07);
+  z-index: 2;
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+}
+
+.day-cell.today.selected {
+  box-shadow: 0 0 0 2.5px var(--today-ring), 0 6px 18px rgba(99, 102, 241, 0.45);
 }
 
 .day-num {
@@ -316,19 +345,41 @@ body {
   line-height: 1.1;
 }
 
+.day-cell.selected .day-num {
+  font-size: 0.95rem;
+}
+
+.day-indicators {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 9px;
+}
+
 .day-squares {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 3px;
   max-width: 34px;
-  min-height: 7px;
 }
 
 .event-square {
   width: 6px;
   height: 6px;
   border-radius: 2px;
+}
+
+.holiday-dot {
+  width: 10px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--holiday-accent);
+}
+
+.day-cell.selected .holiday-dot {
+  background: #fde047;
 }
 
 .day-cell.selected .event-square {
@@ -390,7 +441,7 @@ body {
 }
 
 .event-card.live-event {
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), var(--shadow);
+  box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.55), var(--shadow);
 }
 
 .event-time {

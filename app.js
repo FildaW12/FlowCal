@@ -1,8 +1,8 @@
-const STORAGE_KEY = "flowcal_events_v3";
-const THEME_KEY = "flowcal_theme_v3";
-const COUNTRY_KEY = "flowcal_country_v3";
-const FONT_SIZE_KEY = "flowcal_font_size_v3";
-const LAYOUT_KEY = "flowcal_icon_layout_v3";
+const STORAGE_KEY = "flowcal_events_v5";
+const THEME_KEY = "flowcal_theme_v5";
+const COUNTRY_KEY = "flowcal_country_v5";
+const FONT_SIZE_KEY = "flowcal_font_size_v5";
+const LAYOUT_KEY = "flowcal_icon_layout_v5";
 
 const ICONS = {
   sun: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
@@ -52,6 +52,7 @@ const I18N = {
     save: "Uložit",
     saveChanges: "Uložit změny",
     liveBadge: "Probíhá",
+    dayCounter: (cur, tot) => `Den ${cur}/${tot}`,
     holidayPrefix: "Státní svátek",
     namedayPrefix: "Svátek má",
     repNone: "Žádné",
@@ -91,7 +92,9 @@ const I18N = {
     pickIcs: ".ics soubor",
     icsEmpty: "V souboru nebyly nalezeny žádné události.",
     icsError: "Soubor se nepodařilo přečíst.",
-    icsImported: (n, cat) => `Načteno ${n} událostí do režimu ${cat}.`,
+    icsImported: (n, cat, dup) => dup > 0
+      ? `Načteno ${n} událostí do režimu ${cat} (${dup} duplicit přeskočeno).`
+      : `Načteno ${n} událostí do režimu ${cat}.`,
     icsExportTitle: "Export do Apple / Google Kalendáře",
     downloadIcs: "Stáhnout flowcal.ics",
     backupTitle: "Záloha a obnova dat (JSON)",
@@ -133,6 +136,7 @@ const I18N = {
     save: "Save",
     saveChanges: "Save changes",
     liveBadge: "Live",
+    dayCounter: (cur, tot) => `Day ${cur}/${tot}`,
     holidayPrefix: "Holiday",
     namedayPrefix: "Nameday",
     repNone: "None",
@@ -172,7 +176,9 @@ const I18N = {
     pickIcs: ".ics file",
     icsEmpty: "No events found in this file.",
     icsError: "Could not read the file.",
-    icsImported: (n, cat) => `Imported ${n} events into ${cat}.`,
+    icsImported: (n, cat, dup) => dup > 0
+      ? `Imported ${n} events into ${cat} (${dup} duplicates skipped).`
+      : `Imported ${n} events into ${cat}.`,
     icsExportTitle: "Export to Apple / Google Calendar",
     downloadIcs: "Download flowcal.ics",
     backupTitle: "Backup & restore (JSON)",
@@ -267,6 +273,89 @@ const NAMEDAYS_CZ = {
   "12-30": "David", "12-31": "Silvestr"
 };
 
+const NAMEDAYS_EN = {
+  "01-01": "Mary / Basil", "01-02": "Gregory / Abel", "01-03": "Genevieve", "01-04": "Angela / Titus", "01-05": "Edward / Simon",
+  "01-06": "Epiphany / Melania", "01-07": "Raymond / Julian", "01-08": "Severin / Lucien", "01-09": "Adrian / Julian", "01-10": "William / Paul",
+  "01-11": "Honor / Thomas", "01-12": "Ernest / Tatiana", "01-13": "Hilary / Veronica", "01-14": "Felix / Nina", "01-15": "Paul / Maurus",
+  "01-16": "Marcellus / Priscilla", "01-17": "Anthony / Rosalind", "01-18": "Prisca / Margaret", "01-19": "Marius / Martha", "01-20": "Sebastian / Fabian",
+  "01-21": "Agnes / Inez", "01-22": "Vincent / Grace", "01-23": "Emerentiana / Barnard", "01-24": "Francis / Timothy", "01-25": "Paul / Conversion",
+  "01-26": "Timothy / Titus", "01-27": "Angela / Julian", "01-28": "Thomas / Charles", "01-29": "Valerius / Gildas", "01-30": "Martina / Bathilde",
+  "01-31": "John / Marcelle",
+  "02-01": "Brigid / Ignatius", "02-02": "Candice / Lawrence", "02-03": "Blaise / Oscar", "02-04": "Gilbert / Veronica", "02-05": "Agatha / Adelaide",
+  "02-06": "Dorothy / Paul", "02-07": "Richard / Ronald", "02-08": "Jerome / Jacqueline", "02-09": "Apollonia / Cyril", "02-10": "Scholastica / William",
+  "02-11": "Lourdes / Theodore", "02-12": "Damian / Julian", "02-13": "Jordan / Beatrice", "02-14": "Valentine / Cyril", "02-15": "Claude / Georgia",
+  "02-16": "Juliana / Gilbert", "02-17": "Alexis / Finnian", "02-18": "Bernadette / Simon", "02-19": "Conrad / Gabinus", "02-20": "Eleutherius / Tyrone",
+  "02-21": "Peter Damian / Sarah", "02-22": "Margaret / Isabella", "02-23": "Polycarp / Milburga", "02-24": "Matthias / Modesta", "02-25": "Tarasius / Ethelbert",
+  "02-26": "Alexander / Victor", "02-27": "Leander / Gabriel", "02-28": "Roman / Oswald", "02-29": "Oswald / Hilary",
+  "03-01": "David / Albin", "03-02": "Chad / Agnes", "03-03": "Camilla / Kunigunde", "03-04": "Casimir / Lucius", "03-05": "Adrian / Olivia",
+  "03-06": "Colette / Fridolin", "03-07": "Perpetua / Felicity", "03-08": "John of God / Beulah", "03-09": "Frances / Dominic", "03-10": "Macarius / Simplicius",
+  "03-11": "Constantine / Aengus", "03-12": "Gregory / Maximilian", "03-13": "Roderick / Letitia", "03-14": "Matilda / Pauline", "03-15": "Louise / Longinus",
+  "03-16": "Abraham / Hilary", "03-17": "Patrick / Gertrude", "03-18": "Cyril / Edward", "03-19": "Joseph / Sibyl", "03-20": "Cuthbert / Claudia",
+  "03-21": "Benedict / Nicholas", "03-22": "Lea / Octavian", "03-23": "Turibius / Rebecca", "03-24": "Catherine / William", "03-25": "Annunciation / Lucy",
+  "03-26": "Ludger / Emanuel", "03-27": "Rupert / Augusta", "03-28": "Guntram / Hope", "03-29": "Gladys / Eustace", "03-30": "John Climacus / Peter",
+  "03-31": "Benjamin / Guido",
+  "04-01": "Hugh / Theodora", "04-02": "Francis of Paola / Mary", "04-03": "Richard / Sixtus", "04-04": "Isidore / Plato", "04-05": "Vincent / Irene",
+  "04-06": "William / Prudentius", "04-07": "John Baptist / Herman", "04-08": "Walter / Julie", "04-09": "Demetrius / Mary", "04-10": "Ezekiel / Michael",
+  "04-11": "Stanislaus / Gemma", "04-12": "Julius / Zeno", "04-13": "Martin / Ida", "04-14": "Tiburtius / Lambert", "04-15": "Paternus / Anastasia",
+  "04-16": "Bernadette / Magnus", "04-17": "Rudolf / Stephen", "04-18": "Galdin / Apollonius", "04-19": "Emma / Leo", "04-20": "Agnes / Marcellinus",
+  "04-21": "Anselm / Conrad", "04-22": "Theodore / Leonidas", "04-23": "George / Adalbert", "04-24": "Fidelis / Mellitus", "04-25": "Mark / Franca",
+  "04-26": "Cletus / Marcellinus", "04-27": "Zita / Peter", "04-28": "Peter Chanel / Valerie", "04-29": "Catherine of Siena / Hugh", "04-30": "Pius / Sophia",
+  "05-01": "Joseph / Jeremiah", "05-02": "Athanasius / Boris", "05-03": "Philip / James", "05-04": "Florian / Monica", "05-05": "Hilary / Gothard",
+  "05-06": "Judith / Lucius", "05-07": "Rose / Domitian", "05-08": "Victor / Ida", "05-09": "Isaiah / Pachomius", "05-10": "Antoninus / Gordian",
+  "05-11": "Ignatius / Gangulphus", "05-12": "Pancras / Nereus", "05-13": "Servatius / Fatima", "05-14": "Matthias / Boniface", "05-15": "Isidore / Sophia",
+  "05-16": "John Nepomuk / Brendan", "05-17": "Pascal / Restituta", "05-18": "John I / Eric", "05-19": "Celestine / Ivo", "05-20": "Bernardine / Lydia",
+  "05-21": "Christopher / Eugene", "05-22": "Rita / Julia", "05-23": "Desiderius / John", "05-24": "Donatian / Vincent", "05-25": "Bede / Gregory",
+  "05-26": "Philip Neri / Augustine", "05-27": "Augustine of Canterbury / Julius", "05-28": "Germanus / Bernard", "05-29": "Maximin / Ursula", "05-30": "Joan of Arc / Ferdinand",
+  "05-31": "Petronilla / Camilla",
+  "06-01": "Justin / Ronan", "06-02": "Erasmus / Marcellinus", "06-03": "Charles / Kevin", "06-04": "Francis Caracciolo / Clotilde", "06-05": "Boniface / Walter",
+  "06-06": "Norbert / Claude", "06-07": "Robert / Colman", "06-08": "Medard / William", "06-09": "Ephrem / Columba", "06-10": "Diana / Landry",
+  "06-11": "Barnabas / Alice", "06-12": "Guy / John", "06-13": "Anthony / Felicity", "06-14": "Valerius / Methodius", "06-15": "Vitus / Germaine",
+  "06-16": "John Francis / Aurelian", "06-17": "Gregory / Rainer", "06-18": "Elizabeth / Marina", "06-19": "Romuald / Gervase", "06-20": "Silverius / Florence",
+  "06-21": "Aloysius / Rodney", "06-22": "Paul / John Fisher", "06-23": "Audrey / Joseph", "06-24": "John the Baptist / Dan", "06-25": "William / Prosper",
+  "06-26": "John / Paul", "06-27": "Cyril of Alexandria / Ladislaus", "06-28": "Irenaeus / Paul", "06-29": "Peter / Paul", "06-30": "First Martyrs / Theobald",
+  "07-01": "Oliver / Aaron", "07-02": "Bernardino / Otto", "07-03": "Thomas / Anatole", "07-04": "Elizabeth / Ulrich", "07-05": "Anthony Zaccaria / Charlotte",
+  "07-06": "Maria Goretti / Romulus", "07-07": "Willibald / Ralph", "07-08": "Edgar / Priscilla", "07-09": "Augustine Zhao / Veronica", "07-10": "Rufina / Rufinus",
+  "07-11": "Benedict / Olga", "07-12": "John Gualbert / Veronica", "07-13": "Henry / Mildred", "07-14": "Camillus / Francis", "07-15": "Bonaventure / Vladimir",
+  "07-16": "Carmen / Eustathius", "07-17": "Alexius / Kenelm", "07-18": "Frederick / Arnulf", "07-19": "Arsenius / Macrina", "07-20": "Margaret / Elijah",
+  "07-21": "Lawrence of Brindisi / Daniel", "07-22": "Mary Magdalene / Plato", "07-23": "Bridget / Apollinaris", "07-24": "Christina / Sharbel", "07-25": "James / Christopher",
+  "07-26": "Anne / Joachim", "07-27": "Natalia / Pantaleon", "07-28": "Nazarius / Samson", "07-29": "Martha / Olaf", "07-30": "Peter Chrysologus / Leopold",
+  "07-31": "Ignatius of Loyola / Helen",
+  "08-01": "Alphonsus / Peter", "08-02": "Eusebius / Peter Julian", "08-03": "Lydia / Stephen", "08-04": "John Vianney / Rainer", "08-05": "Oswald / Abel",
+  "08-06": "Sixtus / Hormisdas", "08-07": "Cayetano / Donatus", "08-08": "Dominic / Emiliano", "08-09": "Teresa Benedicta / Roman", "08-10": "Lawrence / Philomena",
+  "08-11": "Clare / Susanna", "08-12": "Jane Frances / Hilary", "08-13": "Pontian / Hippolytus", "08-14": "Maximilian / Alfred", "08-15": "Stella / Tarcisius",
+  "08-16": "Stephen of Hungary / Roch", "08-17": "Hyacinth / Clare", "08-18": "Helena / Leonard", "08-19": "John Eudes / Louis", "08-20": "Bernard / Samuel",
+  "08-21": "Pius X / Maximilian", "08-22": "Queenship of Mary / Timothy", "08-23": "Rose of Lima / Philip", "08-24": "Bartholomew / Anita", "08-25": "Louis / Joseph Calasanz",
+  "08-26": "Teresa / Zephyrinus", "08-27": "Monica / Caesarius", "08-28": "Augustine / Moses", "08-29": "Sabina / John", "08-30": "Margaret / Felix",
+  "08-31": "Aidan / Raymond",
+  "09-01": "Giles / Joshua", "09-02": "Ingrid / William", "09-03": "Gregory the Great / Phoebe", "09-04": "Rosalia / Rose", "09-05": "Teresa / Lawrence",
+  "09-06": "Zachary / Magnus", "09-07": "Cloud / Regina", "09-08": "Adrian / Corbinian", "09-09": "Peter Claver / Ciaran", "09-10": "Nicholas of Tolentino / Aubrey",
+  "09-11": "Protus / Hyacinth", "09-12": "Guy / Guido", "09-13": "John Chrysostom / Aime", "09-14": "Cornelius / Cyprian", "09-15": "Dolores / Nicomedes",
+  "09-16": "Cornelius / Cyprian", "09-17": "Robert Bellarmine / Hildegard", "09-18": "Joseph of Cupertino / Richard", "09-19": "Januarius / Emilie", "09-20": "Andrew Kim / Eustachius",
+  "09-21": "Matthew / Jonah", "09-22": "Maurice / Thomas", "09-23": "Padre Pio / Linus", "09-24": "Gerard / Pacificus", "09-25": "Cleophas / Finbarr",
+  "09-26": "Cosmas / Damian", "09-27": "Vincent de Paul / Elzear", "09-28": "Wenceslas / Lawrence", "09-29": "Michael / Gabriel", "09-30": "Jerome / Sophia",
+  "10-01": "Therese of Lisieux / Remigius", "10-02": "Guardian Angels / Leodegar", "09-03": "Gerard / Ewald", "10-04": "Francis of Assisi / Aurelia", "10-05": "Fawstina / Placid",
+  "10-06": "Bruno / Faith", "10-07": "Rosary / Mark", "10-08": "Simeon / Pelagia", "10-09": "Denis / John Leonardi", "10-10": "Francis Borgia / Paulinus",
+  "10-11": "John XXIII / Kenneth", "10-12": "Wilfrid / Edwin", "10-13": "Edward / Colman", "10-14": "Callistus / Burkhard", "10-15": "Teresa of Avila / Aurelia",
+  "10-16": "Hedwig / Margaret Mary", "10-17": "Ignatius of Antioch / Rudolf", "10-18": "Luke / Peter of Alcantara", "10-19": "John de Brebeuf / Isaac Jogues", "10-20": "Paul of the Cross / Irene",
+  "10-21": "Ursula / Hilarion", "10-22": "John Paul II / Cordula", "10-23": "John of Capistrano / Severinus", "10-24": "Anthony Mary Claret / Raphael", "10-25": "Crispin / Chrysanthus",
+  "10-26": "Evaristus / Alred", "10-27": "Frumentius / Sabina", "10-28": "Simon / Jude", "10-29": "Narcissus / Ermelinda", "10-30": "Alphonsus / Germanus",
+  "10-31": "Wolfgang / Lucilla",
+  "11-01": "All Saints / Harold", "11-02": "All Souls / Tobias", "11-03": "Martin de Porres / Hubert", "11-04": "Charles Borromeo / Vitalis", "11-05": "Zachary / Elizabeth",
+  "11-06": "Leonard / Melaine", "11-07": "Willibrord / Ernest", "11-08": "Geoffrey / Godfrey", "11-09": "Theodore / Orestes", "11-10": "Leo the Great / Justus",
+  "11-11": "Martin of Tours / Mennas", "11-12": "Josaphat / Christian", "11-13": "Frances Xavier Cabrini / Brice", "11-14": "Lawrence / Alberic", "11-15": "Albert the Great / Leopold",
+  "11-16": "Margaret of Scotland / Gertrude", "11-17": "Elizabeth of Hungary / Hilda", "11-18": "Rose Philippine / Odo", "11-19": "Mechtild / Obadiah", "11-20": "Edmund / Octavius",
+  "11-21": "Presentation of Mary / Rufus", "11-22": "Cecilia / Philemon", "11-23": "Clement / Columban", "11-24": "Andrew Dung-Lac / Flora", "11-25": "Catherine of Alexandria / Erasmus",
+  "11-26": "Leonard / Conrad", "11-27": "Virgil / Barlaam", "11-28": "Catherine Laboure / Stephen", "11-29": "Saturninus / Brendan", "11-30": "Andrew / Maura",
+  "12-01": "Edmund / Eligius", "12-02": "Bibiana / Chromatius", "12-03": "Francis Xavier / Cassian", "12-04": "Barbara / John of Damascus", "12-05": "Sabbas / Crispina",
+  "12-06": "Nicholas / Emiliana", "12-07": "Ambrose / Agathon", "12-08": "Immaculate Conception / Romaric", "12-09": "Juan Diego / Leocadia", "12-10": "Loreto / Eulalia",
+  "12-11": "Damasus / Daniel", "12-12": "Guadalupe / Finnian", "12-13": "Lucy / Odilia", "12-14": "John of the Cross / Pompeius", "12-15": "Valerian / Christiana",
+  "12-16": "Adelaide / Albina", "12-17": "Olympias / Lazarus", "12-18": "Gatien / Winebald", "12-19": "Urban / Timothy", "12-20": "Dominic / Ammon",
+  "12-21": "Peter Canisius / Thomas", "12-22": "Frances Xavier / Demetrius", "12-23": "John of Kanty / Victoria", "12-24": "Adam / Eve", "12-25": "Christmas / Anastasia",
+  "12-26": "Stephen / Zeno", "12-27": "John / Fabiola", "12-28": "Holy Innocents / Antony", "12-29": "Thomas Becket / David", "12-30": "Egwin / Sabinus",
+  "12-31": "Sylvester / Melania"
+};
+NAMEDAYS_EN["10-03"] = "Gerard / Ewald";
+
 const COUNTRY_HOLIDAYS = {
   CZ: {
     "01-01": "Nový rok / Den obnovy sam. českého státu",
@@ -355,16 +444,28 @@ function getEasterSunday(year) {
   return new Date(year, month - 1, day);
 }
 
+function getNthWeekdayOfMonth(year, monthIndex, weekday, nth) {
+  if (nth > 0) {
+    const first = new Date(year, monthIndex, 1);
+    const offset = (weekday - first.getDay() + 7) % 7;
+    return new Date(year, monthIndex, 1 + offset + (nth - 1) * 7);
+  }
+  const last = new Date(year, monthIndex + 1, 0);
+  const offset = (last.getDay() - weekday + 7) % 7;
+  return new Date(year, monthIndex, last.getDate() - offset);
+}
+
 function getHolidayForDate(dateObj, country) {
   const md = toMonthDay(dateObj);
   const staticMap = COUNTRY_HOLIDAYS[country] || COUNTRY_HOLIDAYS.CZ;
   if (staticMap[md]) return staticMap[md];
 
-  const easter = getEasterSunday(dateObj.getFullYear());
+  const year = dateObj.getFullYear();
+  const targetStr = toDateStr(dateObj);
+  const easter = getEasterSunday(year);
   const addDays = (base, offset) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
   const goodFridayStr = toDateStr(addDays(easter, -2));
   const easterMonStr = toDateStr(addDays(easter, 1));
-  const targetStr = toDateStr(dateObj);
 
   if (country === "CZ") {
     if (targetStr === goodFridayStr) return "Velký pátek";
@@ -372,16 +473,34 @@ function getHolidayForDate(dateObj, country) {
   } else if (country === "SK") {
     if (targetStr === goodFridayStr) return "Veľký piatok";
     if (targetStr === easterMonStr) return "Veľkonočný pondelok";
-  } else if (country === "GB" || country === "DE") {
+  } else if (country === "GB") {
     if (targetStr === goodFridayStr) return "Good Friday";
     if (targetStr === easterMonStr) return "Easter Monday";
-  } else if (country === "FR") {
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 4, 1, -1))) return "Spring Bank Holiday";
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 7, 1, -1))) return "Summer Bank Holiday";
+  } else if (country === "US") {
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 0, 1, 3))) return "Martin Luther King Jr. Day";
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 1, 1, 3))) return "Presidents' Day";
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 4, 1, -1))) return "Memorial Day";
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 8, 1, 1))) return "Labor Day";
+    if (targetStr === toDateStr(getNthWeekdayOfMonth(year, 10, 4, 4))) return "Thanksgiving Day";
+  } else if (country === "DE") {
+    if (targetStr === goodFridayStr) return "Good Friday";
     if (targetStr === easterMonStr) return "Easter Monday";
   } else if (country === "ES") {
     if (targetStr === goodFridayStr) return "Good Friday";
+  } else if (country === "FR") {
+    if (targetStr === easterMonStr) return "Easter Monday";
   }
 
   return null;
+}
+
+function getNamedayForDate(dateObj, country) {
+  const md = toMonthDay(dateObj);
+  if (country === "CZ") return NAMEDAYS_CZ[md] || null;
+  if (country === "SK") return null;
+  return NAMEDAYS_EN[md] || null;
 }
 
 const CATEGORY_ICONS = {
@@ -407,6 +526,7 @@ let anchorDate = new Date();
 let isMonthView = true;
 let activeMode = "all";
 let selectedColor = "#6366f1";
+let lastAddedEndTime = null;
 const notifiedKeys = new Set();
 
 function getLang() {
@@ -425,9 +545,16 @@ document.querySelectorAll(".mode-icon").forEach((el) => {
 document.getElementById("settingsBtn").innerHTML = ICONS.gear;
 document.getElementById("syncBtn").innerHTML = ICONS.sync;
 
+function syncThemeColorMeta() {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", isLight ? "#f5f7fb" : "#0f1115");
+}
+
 function applyUiPreferences() {
   document.documentElement.style.setProperty("--ui-scale", currentFontSize);
   document.querySelector(".app-shell")?.classList.toggle("swapped-layout", currentIconLayout === "swapped");
+  syncThemeColorMeta();
 }
 
 function applyTranslations() {
@@ -468,6 +595,22 @@ function formatShortDate(dateStr) {
   return `${d.getDate()}. ${d.getMonth() + 1}.`;
 }
 
+function getMultiDayInfo(ev, dateObj) {
+  const startStr = ev.startDate || ev.dateStr;
+  const endStr = ev.endDate || startStr;
+  if (!startStr || !endStr || startStr === endStr) return null;
+
+  const sObj = parseDateStr(startStr);
+  const eObj = parseDateStr(endStr);
+  const total = Math.max(1, Math.round((eObj - sObj) / (1000 * 60 * 60 * 24)) + 1);
+  const current = Math.min(total, Math.max(1, Math.round((dateObj - sObj) / (1000 * 60 * 60 * 24)) + 1));
+
+  return {
+    rangeLabel: `${formatShortDate(startStr)} – ${formatShortDate(endStr)}`,
+    dayLabel: t("dayCounter")(current, total)
+  };
+}
+
 function hexToSoftBg(hex) {
   const clean = (hex || "#6366f1").replace("#", "");
   if (clean.length !== 6) return "rgba(99, 102, 241, 0.12)";
@@ -477,6 +620,19 @@ function hexToSoftBg(hex) {
   const isLight = document.documentElement.getAttribute("data-theme") === "light";
   const alpha = isLight ? 0.11 : 0.14;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function timeToMinutes(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return 480;
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function minutesToTime(totalMins) {
+  const wrapped = ((totalMins % 1440) + 1440) % 1440;
+  const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+  const m = String(wrapped % 60).padStart(2, "0");
+  return `${h}:${m}`;
 }
 
 const initialTodayStr = toDateStr(new Date());
@@ -619,10 +775,8 @@ function getEventTimeStatus(ev, dateObj) {
   if (!isToday || !ev.start || !ev.end) return { isLive: false, isPast: false };
 
   const currentMins = now.getHours() * 60 + now.getMinutes();
-  const [sh, sm] = ev.start.split(":").map(Number);
-  const [eh, em] = ev.end.split(":").map(Number);
-  const startMins = sh * 60 + sm;
-  const endMins = eh * 60 + em;
+  const startMins = timeToMinutes(ev.start);
+  const endMins = timeToMinutes(ev.end);
 
   return {
     isLive: currentMins >= startMins && currentMins < endMins,
@@ -665,9 +819,11 @@ function renderHeader() {
     `${months[headingDate.getMonth()]} ${headingDate.getFullYear()}`;
 
   const holiday = getHolidayForDate(selectedDate, currentCountry);
-  const nameday = currentCountry === "CZ" ? NAMEDAYS_CZ[toMonthDay(selectedDate)] : null;
+  const nameday = getNamedayForDate(selectedDate, currentCountry);
 
   const pill = document.getElementById("holidayInfo");
+  pill.classList.toggle("is-holiday", Boolean(holiday));
+
   if (holiday) {
     pill.innerHTML = `${ICONS.gift} <span>${t("holidayPrefix")}: ${holiday}</span>`;
   } else if (nameday) {
@@ -705,6 +861,9 @@ function renderCalendarGrid() {
     .map(({ date, outsideMonth }) => {
       const dStr = toDateStr(date);
       const dayEvents = getEventsForDate(date);
+      const holidayName = getHolidayForDate(date, currentCountry);
+      const namedayName = getNamedayForDate(date, currentCountry);
+      const tooltipParts = [holidayName, namedayName ? `${t("namedayPrefix")}: ${namedayName}` : null].filter(Boolean);
       const squaresHtml = dayEvents
         .slice(0, 6)
         .map((ev) => `<span class="event-square" style="background:${ev.color}"></span>`)
@@ -713,14 +872,18 @@ function renderCalendarGrid() {
       const dow = date.getDay();
       const classes = ["day-cell"];
       if (dow === 0 || dow === 6) classes.push("weekend");
+      if (holidayName) classes.push("holiday");
       if (outsideMonth) classes.push("outside-month");
       if (dStr === todayStr) classes.push("today");
       if (dStr === selectedStr) classes.push("selected");
 
       return `
-        <button type="button" class="${classes.join(" ")}" data-date="${dStr}">
+        <button type="button" class="${classes.join(" ")}" data-date="${dStr}" title="${tooltipParts.length ? escapeHtml(tooltipParts.join(" · ")) : ""}">
           <span class="day-num">${date.getDate()}</span>
-          <span class="day-squares">${squaresHtml}</span>
+          <span class="day-indicators">
+            ${holidayName ? `<span class="holiday-dot"></span>` : ""}
+            <span class="day-squares">${squaresHtml}</span>
+          </span>
         </button>
       `;
     })
@@ -755,9 +918,7 @@ function renderTimeline() {
       const catIcon = CATEGORY_ICONS[ev.category] || "";
       const repeatText = getRepeatLabel(ev.repeat || (ev.recurring ? "weekly" : "none"));
       const reminderText = getReminderTagLabel(ev.reminderMinutes || 0);
-      const startStr = ev.startDate || ev.dateStr;
-      const endStr = ev.endDate || startStr;
-      const isMultiDay = startStr !== endStr;
+      const multiDay = getMultiDayInfo(ev, selectedDate);
       const status = getEventTimeStatus(ev, selectedDate);
       const softBg = hexToSoftBg(ev.color);
 
@@ -775,7 +936,7 @@ function renderTimeline() {
             <div class="event-time">
               <span>${ev.start} – ${ev.end}</span>
               ${status.isLive ? `<span class="live-pill">${escapeHtml(t("liveBadge"))}</span>` : ""}
-              ${isMultiDay ? `<span class="badge">${formatShortDate(startStr)} – ${formatShortDate(endStr)}</span>` : ""}
+              ${multiDay ? `<span class="badge">${multiDay.rangeLabel} · ${escapeHtml(multiDay.dayLabel)}</span>` : ""}
             </div>
             <div class="event-title">${escapeHtml(ev.title)}</div>
             <div class="event-meta">
@@ -1086,6 +1247,7 @@ const themeToggle = document.getElementById("themeToggle");
 const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
 document.documentElement.setAttribute("data-theme", savedTheme);
 themeToggle.innerHTML = savedTheme === "dark" ? ICONS.sun : ICONS.moon;
+syncThemeColorMeta();
 
 themeToggle.addEventListener("click", () => {
   const current = document.documentElement.getAttribute("data-theme");
@@ -1093,6 +1255,7 @@ themeToggle.addEventListener("click", () => {
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem(THEME_KEY, next);
   themeToggle.innerHTML = next === "dark" ? ICONS.sun : ICONS.moon;
+  syncThemeColorMeta();
   renderTimeline();
 });
 
@@ -1125,13 +1288,32 @@ customColorInput.addEventListener("input", (e) => {
   setColorSwatch(e.target.value);
 });
 
-// Modální okno události
+// Modální okno události + chytré posouvání času
 const modal = document.getElementById("eventModal");
 const editIdInput = document.getElementById("evEditId");
 const deleteFromModalBtn = document.getElementById("deleteFromModalBtn");
 const saveAndAddAnotherBtn = document.getElementById("saveAndAddAnotherBtn");
 const startDateInput = document.getElementById("evStartDate");
 const endDateInput = document.getElementById("evEndDate");
+const startTimeInput = document.getElementById("evStart");
+const endTimeInput = document.getElementById("evEnd");
+
+let previousDurationMins = 90;
+
+startTimeInput.addEventListener("change", () => {
+  const startMins = timeToMinutes(startTimeInput.value);
+  const endMins = timeToMinutes(endTimeInput.value);
+  const currentSpan = endMins > startMins ? endMins - startMins : previousDurationMins;
+  endTimeInput.value = minutesToTime(startMins + currentSpan);
+});
+
+endTimeInput.addEventListener("change", () => {
+  const startMins = timeToMinutes(startTimeInput.value);
+  const endMins = timeToMinutes(endTimeInput.value);
+  if (endMins > startMins) {
+    previousDurationMins = endMins - startMins;
+  }
+});
 
 function closeEventModal() {
   modal.classList.add("hidden");
@@ -1139,7 +1321,7 @@ function closeEventModal() {
   editIdInput.value = "";
 }
 
-function resetCreateFields(keepCategoryAndColor = false) {
+function resetCreateFields(keepCategoryAndColor = false, chainFromLastTime = false) {
   const prevCat = document.getElementById("evCategory").value;
   const prevColor = selectedColor;
   const selStr = toDateStr(selectedDate);
@@ -1150,6 +1332,11 @@ function resetCreateFields(keepCategoryAndColor = false) {
   endDateInput.value = selStr;
   document.getElementById("evRepeat").value = "none";
   document.getElementById("evReminder").value = "15";
+
+  const nextStart = chainFromLastTime && lastAddedEndTime ? lastAddedEndTime : "08:00";
+  const nextStartMins = timeToMinutes(nextStart);
+  startTimeInput.value = nextStart;
+  endTimeInput.value = minutesToTime(nextStartMins + previousDurationMins);
 
   if (keepCategoryAndColor) {
     document.getElementById("evCategory").value = prevCat;
@@ -1165,9 +1352,7 @@ function openModalForCreate() {
   editIdInput.value = "";
   deleteFromModalBtn.classList.add("hidden");
   saveAndAddAnotherBtn.classList.remove("hidden");
-  document.getElementById("evStart").value = "08:00";
-  document.getElementById("evEnd").value = "09:30";
-  resetCreateFields(false);
+  resetCreateFields(false, false);
   applyTranslations();
   modal.classList.remove("hidden");
 }
@@ -1184,8 +1369,9 @@ function openModalForEdit(ev) {
   const eDate = ev.endDate || sDate;
   startDateInput.value = sDate;
   endDateInput.value = eDate;
-  document.getElementById("evStart").value = ev.start || "08:00";
-  document.getElementById("evEnd").value = ev.end || "09:30";
+  startTimeInput.value = ev.start || "08:00";
+  endTimeInput.value = ev.end || "09:30";
+  previousDurationMins = Math.max(15, timeToMinutes(endTimeInput.value) - timeToMinutes(startTimeInput.value) || 90);
   document.getElementById("evReminder").value = String(ev.reminderMinutes ?? 0);
   document.getElementById("evLocation").value = ev.location || "";
   setColorSwatch(ev.color || "#6366f1");
@@ -1212,7 +1398,13 @@ async function saveEventFromForm(keepOpenForNext = false) {
 
   const startVal = startDateInput.value;
   const endVal = endDateInput.value < startVal ? startVal : endDateInput.value;
+  const startTimeVal = startTimeInput.value;
+  const endTimeVal = endTimeInput.value;
   const existingId = Number(editIdInput.value);
+
+  const span = timeToMinutes(endTimeVal) - timeToMinutes(startTimeVal);
+  if (span > 0) previousDurationMins = span;
+  lastAddedEndTime = endTimeVal;
 
   const payload = {
     id: existingId || Date.now(),
@@ -1221,8 +1413,8 @@ async function saveEventFromForm(keepOpenForNext = false) {
     repeat: document.getElementById("evRepeat").value,
     startDate: startVal,
     endDate: endVal,
-    start: document.getElementById("evStart").value,
-    end: document.getElementById("evEnd").value,
+    start: startTimeVal,
+    end: endTimeVal,
     reminderMinutes,
     location: document.getElementById("evLocation").value.trim(),
     color: selectedColor
@@ -1238,7 +1430,7 @@ async function saveEventFromForm(keepOpenForNext = false) {
   renderAll();
 
   if (keepOpenForNext) {
-    resetCreateFields(true);
+    resetCreateFields(true, true);
     titleInput.focus();
   } else {
     closeEventModal();
@@ -1374,10 +1566,27 @@ document.getElementById("icsFileInput").addEventListener("change", async (e) => 
       icsStatus.textContent = t("icsEmpty");
       return;
     }
-    events = [...events, ...parsed];
+
+    const existingSignatures = new Set(
+      events.map((item) => `${item.title.toLowerCase()}|${item.startDate}|${item.start}|${item.category}`)
+    );
+    const uniqueNew = [];
+    let skippedDupes = 0;
+
+    parsed.forEach((item) => {
+      const sig = `${item.title.toLowerCase()}|${item.startDate}|${item.start}|${item.category}`;
+      if (existingSignatures.has(sig)) {
+        skippedDupes += 1;
+      } else {
+        existingSignatures.add(sig);
+        uniqueNew.push(item);
+      }
+    });
+
+    events = [...events, ...uniqueNew];
     saveEvents();
     renderAll();
-    icsStatus.textContent = t("icsImported")(parsed.length, getCategoryLabel(targetCat));
+    icsStatus.textContent = t("icsImported")(uniqueNew.length, getCategoryLabel(targetCat), skippedDupes);
   } catch (_) {
     icsStatus.textContent = t("icsError");
   } finally {
